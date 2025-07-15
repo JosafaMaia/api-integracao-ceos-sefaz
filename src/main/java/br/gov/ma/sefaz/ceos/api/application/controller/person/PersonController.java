@@ -1,5 +1,6 @@
 package br.gov.ma.sefaz.ceos.api.application.controller.person;
 
+
 import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.request.PersonFilter;
 import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.response.PersonResponse;
 import br.gov.ma.sefaz.ceos.api.application.controller.person.mapper.PersonMapper;
@@ -26,7 +27,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/v1/persons")
 @RequiredArgsConstructor
-@Tag(name = "Persons", description = "Operations for the Person resource.")
+@Tag(name = "Pessoas", description = "Operações para o recurso de Pessoa.")
 public class PersonController {
 
     private final PersonService personService;
@@ -34,20 +35,20 @@ public class PersonController {
 
     @GetMapping
     @Operation(
-            summary = "Retrieves persons",
-            description = "Returns a list with all persons based on the provided filters. " +
-                    "This endpoint requires 'start_date', 'end_date', and one of 'cpf', 'name', or 'rg'."
+            summary = "Busca pessoas",
+            description = "Retorna uma lista com todas as pessoas com base nos filtros fornecidos. " +
+                    "Este endpoint requer 'startDate', 'endDate', e um dos seguintes: 'cpf', 'name', ou 'rg'."
     )
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "List of persons.",
+            @ApiResponse(responseCode = "200", description = "Lista de pessoas.",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = PersonResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Request cannot be met, syntactically incorrect or violates the schema.",
+            @ApiResponse(responseCode = "400", description = "A requisição não pôde ser atendida, está sintaticamente incorreta ou viola o esquema.",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
-            @ApiResponse(responseCode = "401", description = "Authentication failed due to invalid authentication credentials.",
+            @ApiResponse(responseCode = "401", description = "A autenticação falhou devido a credenciais inválidas.",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
-            @ApiResponse(responseCode = "403", description = "User does not have scope to access this resource.",
+            @ApiResponse(responseCode = "403", description = "O usuário não tem permissão para acessar este recurso.",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
-            @ApiResponse(responseCode = "500", description = "An internal server error occurred.",
+            @ApiResponse(responseCode = "500", description = "Ocorreu um erro interno no servidor.",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
     })
     public ResponseEntity<List<PersonResponse>> findPersons(
