@@ -1,7 +1,8 @@
+version: "3"
+
 services:
-  oracle:
-    image: 'gvenzl/oracle-free:latest'
-    environment:
-      - 'ORACLE_PASSWORD=secret'
+  api:
+    build: .
+    image: ceos-api
     ports:
-      - '1521'
+      - "8092:8080"

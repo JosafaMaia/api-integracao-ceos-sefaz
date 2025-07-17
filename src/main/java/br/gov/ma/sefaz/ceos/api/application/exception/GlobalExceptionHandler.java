@@ -2,6 +2,8 @@ package br.gov.ma.sefaz.ceos.api.application.exception;
 
 
 import br.gov.ma.sefaz.ceos.api.application.dto.response.ErrorResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -15,6 +17,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     /**
      * Trata erros de validação acionados pela anotação @Valid.
@@ -47,6 +51,9 @@ public class GlobalExceptionHandler {
                 "Erro Interno do Servidor",
                 "Ocorreu um erro inesperado. Por favor, tente novamente mais tarde."
         );
+        // Loga a exceção completa no servidor para facilitar a depuração,
+        // sem expor detalhes sensíveis para o cliente.
+        log.error("Exceção não tratada capturada: ", ex);
 
         return new ResponseEntity<>(errorResponse, HttpStatus.INTERNAL_SERVER_ERROR);
     }

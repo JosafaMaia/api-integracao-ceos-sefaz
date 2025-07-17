@@ -5,10 +5,12 @@ import br.gov.ma.sefaz.ceos.api.domain.entities.Person;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PersonGateway;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.PersonRepository;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.mapper.PersonPersistenceMapper;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.tables.PersonEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -19,15 +21,21 @@ public class PersonGatewayImpl implements PersonGateway {
 
     @Override
     public List<Person> findWithFilters(PersonFilter filter) {
-        // AQUI virá a lógica real para buscar no banco de dados.
-        // Por enquanto, vamos manter o placeholder para o código compilar.
-        // Exemplo de como seria com um repositório e mapper:
-        // var personEntities = personRepository.findAll(); // Exemplo
-        // return personEntities.stream()
-        //        .map(personPersistenceMapper::toDomain)
-        //        .toList();
+        // --- INÍCIO DO CÓDIGO MOCKADO ---
+        // A busca real no banco de dados foi comentada para fins de teste.
+        // Lembre-se de remover este bloco e descomentar o original quando for conectar ao banco.
+        // var specification = PersonSpecification.comFiltro(filter);
+        // List<PersonEntity> personEntities = personRepository.findAll(specification);
 
-        System.out.println("Buscando no banco de dados com os filtros: " + filter);
-        return List.of();
+        // Retorna uma lista de dados fixos (mock)
+        List<PersonEntity> personEntities = List.of(
+                new PersonEntity(1L, "111.111.111-11", "João da Silva (Mock)", "1111111", "01/01/1991"),
+                new PersonEntity(2L, "222.222.222-22", "Maria Oliveira (Mock)", "2222222", "02/01/1991")
+        );
+        // --- FIM DO CÓDIGO MOCKADO ---
+
+        return personEntities.stream()
+                .map(personPersistenceMapper::toDomain)
+                .collect(Collectors.toList());
     }
 }

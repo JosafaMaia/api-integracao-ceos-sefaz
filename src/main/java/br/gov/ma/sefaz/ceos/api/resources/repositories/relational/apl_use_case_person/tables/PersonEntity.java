@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 
 
 @Entity
-@Table(name = "person")
+@Table(name = "PERSON")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -23,6 +23,12 @@ public class PersonEntity {
 
     @Column(nullable = false)
     private String name;
+
+    @Column(unique = true)
+    private String rg;
+
+    @Column(name = "BIRTH_DATE")
+    private String birthDate;
 
 
 }
