@@ -10,11 +10,8 @@ import java.time.LocalDate;
         message = "É obrigatório fornecer um dos seguintes filtros: cpf, name ou rg."
 )
 public record PersonFilter(
-
-
         LocalDate startDate,
         LocalDate endDate,
-
         String cpf,
         String name,
         String rg,

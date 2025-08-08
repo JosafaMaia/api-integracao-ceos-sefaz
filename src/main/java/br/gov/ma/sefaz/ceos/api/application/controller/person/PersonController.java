@@ -13,7 +13,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -51,11 +50,13 @@ public class PersonController {
             @ApiResponse(responseCode = "500", description = "Ocorreu um erro interno no servidor.",
                     content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
     })
-    public ResponseEntity<List<PersonResponse>> findPersons(
-            @Valid PersonFilter filter
+    public ResponseEntity<List<PersonResponse>> findPersonsByCNPJOrNameOrRG(
+            PersonFilter filter
     ) {
 
-        List<Person> foundPersons = personService.findWithFilters(filter);
+        var person = personMapper.toDomain(filter);
+        //todo metodo de validacao do dominio par validar se o person estah de acordo
+        List<Person> foundPersons = personService.searchPersonsByCNPJOrNameOrRG(person);
 
         List<PersonResponse> response = foundPersons.stream()
                 .map(personMapper::toResponse)
