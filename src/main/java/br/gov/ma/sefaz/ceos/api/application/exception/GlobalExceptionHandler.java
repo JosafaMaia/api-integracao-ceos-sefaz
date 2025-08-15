@@ -1,7 +1,7 @@
 package br.gov.ma.sefaz.ceos.api.application.exception;
 
-
 import br.gov.ma.sefaz.ceos.api.application.dto.response.ErrorResponse;
+import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -19,6 +19,20 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    /**
+     * Trata exceções de negócio relacionadas a filtros de busca inválidos.
+     * Retorna uma resposta HTTP 400 (Bad Request).
+     */
+    @ExceptionHandler(FiltroInvalidoException.class)
+    public ResponseEntity<ErrorResponse> handleFiltroInvalido(FiltroInvalidoException ex) {
+        var errorResponse = new ErrorResponse(
+                HttpStatus.BAD_REQUEST.value(),
+                "Critério de Busca Inválido",
+                ex.getMessage()
+        );
+        return new ResponseEntity<>(errorResponse, HttpStatus.BAD_REQUEST);
+    }
 
     /**
      * Trata erros de validação acionados pela anotação @Valid.

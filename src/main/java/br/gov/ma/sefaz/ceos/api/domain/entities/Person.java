@@ -1,11 +1,11 @@
 package br.gov.ma.sefaz.ceos.api.domain.entities;
 
+import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
+import org.springframework.util.StringUtils;
+
 import java.util.List;
 
-/**
- * Representa a entidade de negócio Pessoa como um registro imutável.
- * Esta é a representação pura do domínio.
- */
+
 public record Person(
         String cpf,
         String name,
@@ -16,5 +16,10 @@ public record Person(
         List<String> origin
 ) {
 
-  
+
+    public void validarCriteriosDeBusca() {
+        if (!StringUtils.hasText(cpf) && !StringUtils.hasText(name) && !StringUtils.hasText(rg)) {
+            throw new FiltroInvalidoException("É necessário fornecer ao menos um critério de busca: CPF, Nome ou RG.");
+        }
+    }
 }
