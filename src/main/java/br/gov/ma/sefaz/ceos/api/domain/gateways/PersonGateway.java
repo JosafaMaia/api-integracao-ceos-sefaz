@@ -5,7 +5,5 @@ import br.gov.ma.sefaz.ceos.api.domain.entities.Person;
 import java.util.List;
 
 public interface PersonGateway {
-
-
     List<Person> getPersonsByCNPJOrNameOrRG(Person person);
 }

@@ -19,8 +19,6 @@ public class PersonGatewayImpl implements PersonGateway {
 
     @Override
     public List<Person> getPersonsByCNPJOrNameOrRG(Person person) {
-
-
         var input = personPersistenceMapper.personToPckPersonConInput(person);
         List<ResultSetPckPersonCon> results = personRepository.searchPersonsByCpfOrNameOrRg(input);
 
@@ -36,5 +34,4 @@ public class PersonGatewayImpl implements PersonGateway {
 
         return List.of(personPersistenceMapper.pckPersonConOutPutToPerson(pckPersonConOutPutToPerson));
     }
-
 }

@@ -1,8 +1,8 @@
 package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person;
 
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.PckPersonCon;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.PckPersonConInput;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.ResultSetPckPersonCon;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.PckPersonDet;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -24,5 +24,21 @@ public class PersonRepository {
             return (List<ResultSetPckPersonCon>) hashMap.get("p_lista_retorno");
         }
         return Collections.emptyList();
+    }
+
+    public ResultSetPckPersonDet searchPersonByCpf(PckPersonDetInput input) {
+        ResultSetPckPersonDet retorno = new ResultSetPckPersonDet();
+        var pckPersonDet = new PckPersonDet(jdbcTemplate);
+        var hashMap = pckPersonDet.executa(input);
+
+        if (!hashMap.get("p_erro").equals("S")) {
+            retorno.setAddressList((List<ResultSetAddress>) hashMap.get("p_lista_enderecos"));
+            retorno.setVehicleList((List<ResultSetVehicle>) hashMap.get("p_lista_veiculos"));
+            retorno.setOriginList((List<ResultSetOrigin>) hashMap.get("p_lista_origens"));
+            retorno.setContactList((List<ResultSetContact>) hashMap.get("p_lista_contatos"));
+            retorno.setPersonIntegratedList((List<ResultSetPersonIntegrated>) hashMap.get("p_lista_retorno"));
+        }
+
+        return retorno;
     }
 }
