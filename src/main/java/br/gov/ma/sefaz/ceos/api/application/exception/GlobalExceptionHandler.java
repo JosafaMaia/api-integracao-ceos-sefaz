@@ -11,6 +11,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import java.util.Objects;
+
 /**
  * Centraliza o tratamento de exceções para toda a aplicação.
  * Captura exceções específicas e as converte em uma resposta de erro padronizada (ErrorResponse).
@@ -44,6 +46,7 @@ public class GlobalExceptionHandler {
         String errorMessage = ex.getBindingResult().getFieldErrors()
                 .stream()
                 .map(FieldError::getDefaultMessage)
+                .filter(Objects::nonNull) // Adicionado para remover mensagens nulas e resolver o warning
                 .findFirst()
                 .orElse("Erro de validação não especificado.");
 
