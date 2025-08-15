@@ -7,6 +7,7 @@ import java.util.List;
 
 
 public record Person(
+        String updatedAt,
         String cpf,
         String name,
         String rg,
