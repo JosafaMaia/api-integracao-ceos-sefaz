@@ -13,7 +13,7 @@ import java.util.List;
 @Getter
 @Setter
 public class PckPersonConOutput {
-
+    private String updatedAt;
     private String name;
     private String cpf;
     private String municipality;

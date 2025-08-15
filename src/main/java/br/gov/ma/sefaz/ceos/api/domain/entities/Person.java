@@ -7,6 +7,7 @@ import java.util.List;
  * Esta é a representação pura do domínio.
  */
 public record Person(
+        String updatedAt,
         String cpf,
         String name,
         String rg,
