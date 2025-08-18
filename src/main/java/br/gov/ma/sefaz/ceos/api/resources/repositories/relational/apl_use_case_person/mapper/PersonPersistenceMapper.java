@@ -2,10 +2,8 @@ package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_
 
 import br.gov.ma.sefaz.ceos.api.domain.entities.Person;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.PckPersonConInput;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.PckPersonConOutput;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.ResultSetPckPersonCon;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 import org.springframework.util.CollectionUtils;
 
 import java.util.List;
@@ -22,41 +20,21 @@ public interface PersonPersistenceMapper {
     PckPersonConInput personToPckPersonConInput(Person person);
 
     /**
-     * Converte o DTO de persistência limpo para a entidade de domínio Person.
-     * As anotações @Mapping garantem que a conversão seja explícita e robusta,
-     * evitando falhas silenciosas no mapeamento para o record de domínio.
-     */
-    @Mapping(source = "name", target = "name")
-    @Mapping(source = "cpf", target = "cpf")
-    @Mapping(source = "rg", target = "rg")
-    @Mapping(source = "birthDate", target = "birthDate")
-    @Mapping(source = "municipality", target = "municipality")
-    @Mapping(source = "uf", target = "uf")
-    @Mapping(source = "origin", target = "origin")
-    Person pckPersonConOutPutToPerson(PckPersonConOutput output);
-
-    /**
      * Converte o resultado bruto da procedure (uma lista de linhas) em um único DTO de saída limpo.
+     * Esta é a implementação da regra de transformação da camada de persistência para o domínio.
      */
-    default PckPersonConOutput resultSetToPckPersonConOutput(List<ResultSetPckPersonCon> resultSet) {
+    default List<Person> toDomain(List<ResultSetPckPersonCon> resultSet) {
         if (CollectionUtils.isEmpty(resultSet)) {
-            return null;
+            return java.util.Collections.emptyList();
         }
 
-        ResultSetPckPersonCon firstRow = resultSet.stream().filter(resultSetPckPersonCon -> !resultSetPckPersonCon.getOrigin().equals("IPVA")).findFirst().orElse(null);
-        List<String> origins = resultSet.stream()
-                .map(ResultSetPckPersonCon::getOrigin)
+
+        return resultSet.stream()
+                .map(row -> new Person(
+                        row.getCpf(), row.getName(), row.getRg(),
+                        row.getBirthDate(), row.getMunicipality(), row.getUf(),
+                        List.of(row.getOrigin())
+                ))
                 .collect(Collectors.toList());
-
-        PckPersonConOutput output = new PckPersonConOutput();
-        output.setName(firstRow.getName());
-        output.setCpf(firstRow.getCpf());
-        output.setMunicipality(firstRow.getMunicipality());
-        output.setUf(firstRow.getUf());
-        output.setRg(firstRow.getRg());
-        output.setBirthDate(firstRow.getBirthDate());
-        output.setOrigin(origins);
-
-        return output;
     }
 }

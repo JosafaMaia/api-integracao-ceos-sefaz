@@ -21,17 +21,6 @@ public class PersonGatewayImpl implements PersonGateway {
     public List<Person> getPersonsByCNPJOrNameOrRG(Person person) {
         var input = personPersistenceMapper.personToPckPersonConInput(person);
         List<ResultSetPckPersonCon> results = personRepository.searchPersonsByCpfOrNameOrRg(input);
-
-        if (results.isEmpty()) {
-            return List.of();
-        }
-
-        var pckPersonConOutPutToPerson = personPersistenceMapper.resultSetToPckPersonConOutput(results);
-        if (pckPersonConOutPutToPerson == null) {
-            return List.of();
-        }
-
-
-        return List.of(personPersistenceMapper.pckPersonConOutPutToPerson(pckPersonConOutPutToPerson));
+        return personPersistenceMapper.toDomain(results);
     }
 }

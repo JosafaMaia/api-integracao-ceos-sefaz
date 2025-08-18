@@ -1,13 +1,12 @@
 package br.gov.ma.sefaz.ceos.api.domain.entities;
 
-import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
-import org.springframework.util.StringUtils;
+import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.request.PersonFilter;
 
 import java.util.List;
 
 
 public record Person(
-        String updatedAt,
+
         String cpf,
         String name,
         String rg,
@@ -18,9 +17,16 @@ public record Person(
 ) {
 
 
-    public void validarCriteriosDeBusca() {
-        if (!StringUtils.hasText(cpf) && !StringUtils.hasText(name) && !StringUtils.hasText(rg)) {
-            throw new FiltroInvalidoException("É necessário fornecer ao menos um critério de busca: CPF, Nome ou RG.");
-        }
+    /**
+     * Método de fábrica para criar uma entidade Person a partir de um filtro de busca.
+     * Usado para desacoplar a camada de serviço da conversão de DTO.
+     */
+    public static Person fromFilter(PersonFilter filter) {
+        return new Person(
+                filter.cpf(), filter.name(), filter.rg(),
+                null, null, null, null
+        );
     }
+
+
 }

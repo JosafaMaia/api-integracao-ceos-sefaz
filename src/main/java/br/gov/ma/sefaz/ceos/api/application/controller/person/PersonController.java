@@ -62,9 +62,7 @@ public class PersonController {
             PersonFilter filter
     ) {
 
-        var person = personMapper.toDomain(filter);
-        //todo metodo de validacao do dominio par validar se o person estah de acordo
-        List<Person> foundPersons = personService.searchPersonsByCNPJOrNameOrRG(person);
+        List<Person> foundPersons = personService.searchPersonsByFilter(filter);
 
         List<PersonResponse> response = foundPersons.stream()
                 .map(personMapper::toResponse)

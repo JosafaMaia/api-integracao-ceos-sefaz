@@ -1,8 +1,10 @@
 package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.mapper;
 
 import br.gov.ma.sefaz.ceos.api.domain.entities.*;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.*;
-
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.PckPersonDetInput;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.PckPersonDetOutput;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.ResultSetOrigin;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.ResultSetPckPersonDet;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -61,7 +63,6 @@ public interface PersonIntegratedPersistenceMapper {
 
         Person person = resultSet.getPersonIntegratedList().stream()
                 .map(p -> new Person(
-                        p.getDataAtualizacao(),
                         p.getCpf(),
                         p.getNome(),
                         p.getRg(),
