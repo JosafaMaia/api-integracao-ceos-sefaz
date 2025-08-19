@@ -10,7 +10,6 @@ import br.gov.ma.sefaz.ceos.api.application.controller.person.mapper.PersonMappe
 import br.gov.ma.sefaz.ceos.api.application.dto.response.ErrorResponse;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Person;
 import br.gov.ma.sefaz.ceos.api.domain.entities.PersonIntegrated;
-import br.gov.ma.sefaz.ceos.api.domain.service.PersonIntegratedService;
 import br.gov.ma.sefaz.ceos.api.domain.service.PersonService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -36,7 +35,6 @@ import java.util.stream.Collectors;
 public class PersonController {
 
     private final PersonService personService;
-    private final PersonIntegratedService personIntegratedService;
     private final PersonMapper personMapper;
     private final PersonIntegratedMapper personIntegratedMapper;
 
@@ -95,7 +93,7 @@ public class PersonController {
         PersonIntegratedFilter filter = new PersonIntegratedFilter(person_document);
         var person = personIntegratedMapper.toDomain(filter);
 
-        PersonIntegrated personIntegrated = personIntegratedService.searchPersonDataByCPF(person);
+        PersonIntegrated personIntegrated = personService.searchPersonDataByCPF(person);
 
         PersonIntegratedResponse response = personIntegratedMapper.toResponse(personIntegrated);
 

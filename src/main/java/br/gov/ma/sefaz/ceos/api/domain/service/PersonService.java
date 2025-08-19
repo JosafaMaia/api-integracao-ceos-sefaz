@@ -2,6 +2,7 @@ package br.gov.ma.sefaz.ceos.api.domain.service;
 
 import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.request.PersonFilter;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Person;
+import br.gov.ma.sefaz.ceos.api.domain.entities.PersonIntegrated;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PersonGateway;
 import lombok.RequiredArgsConstructor;
@@ -41,6 +42,10 @@ public class PersonService {
         }
         return foundPersons;
 
+    }
+
+    public PersonIntegrated searchPersonDataByCPF(PersonIntegrated person) {
+        return personGateway.getPersonDataByCPF(person);
     }
 
     /**

@@ -1,4 +1,4 @@
-package br.gov.ma.sefaz.ceos.api.application.exception;
+package br.gov.ma.sefaz.ceos.api.application.exceptions;
 
 import br.gov.ma.sefaz.ceos.api.application.dto.response.ErrorResponse;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
