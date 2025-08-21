@@ -2,7 +2,6 @@ package br.gov.ma.sefaz.ceos.api.application.controller.person;
 
 
 import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.request.PersonFilter;
-import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.request.PersonIntegratedFilter;
 import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.response.PersonIntegratedResponse;
 import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.response.PersonResponse;
 import br.gov.ma.sefaz.ceos.api.application.controller.person.mapper.PersonIntegratedMapper;
@@ -90,7 +89,8 @@ public class PersonController {
     public ResponseEntity<PersonIntegratedResponse> findPersonByCPF(
             @PathVariable String person_document
     ) {
-        PersonIntegratedFilter filter = new PersonIntegratedFilter(person_document);
+
+        PersonFilter filter = PersonFilter.builder().cpf(person_document).build();
         var person = personIntegratedMapper.toDomain(filter);
 
         PersonIntegrated personIntegrated = personService.searchPersonDataByCPF(person);

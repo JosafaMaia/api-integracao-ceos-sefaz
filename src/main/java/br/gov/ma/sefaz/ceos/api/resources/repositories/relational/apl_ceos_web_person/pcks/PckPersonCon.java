@@ -1,7 +1,7 @@
-package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks;
+package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks;
 
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.PckPersonConInput;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.ResultSetPckPersonCon;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.PckPersonConInput;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.ResultSetPckPersonConOutput;
 import org.hibernate.dialect.OracleTypes;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -22,7 +22,7 @@ public class PckPersonCon extends StoredProcedure {
         declareParameter(new SqlParameter("p_data_inicio", Types.VARCHAR));
         declareParameter(new SqlParameter("p_data_fim", Types.VARCHAR));
         declareParameter(new SqlParameter("p_page", Types.NUMERIC));
-        declareParameter(new SqlOutParameter("p_lista_retorno", OracleTypes.CURSOR, new BeanPropertyRowMapper<>(ResultSetPckPersonCon.class)));
+        declareParameter(new SqlOutParameter("p_lista_retorno", OracleTypes.CURSOR, new BeanPropertyRowMapper<>(ResultSetPckPersonConOutput.class)));
         compile();
     }
 
@@ -36,8 +36,6 @@ public class PckPersonCon extends StoredProcedure {
         input.put("p_data_inicio", pckPersonConInput.getStartDate());
         input.put("p_data_fim", pckPersonConInput.getEndDate());
         input.put("p_page", pckPersonConInput.getPage());
-        input.put("p_lista_retorno", new BeanPropertyRowMapper<>(ResultSetPckPersonCon.class));
-
         return execute(input);
     }
 }

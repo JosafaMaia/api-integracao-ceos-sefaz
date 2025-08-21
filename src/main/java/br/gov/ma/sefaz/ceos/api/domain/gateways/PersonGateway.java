@@ -8,5 +8,5 @@ import java.util.List;
 public interface PersonGateway {
     List<Person> getPersonsByCNPJOrNameOrRG(Person person);
 
-    PersonIntegrated getPersonDataByCPF(PersonIntegrated person);
+    PersonIntegrated getPersonDataByCPF(Person person);
 }

@@ -1,8 +1,8 @@
-package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.mapper;
+package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper;
 
 import br.gov.ma.sefaz.ceos.api.domain.entities.Person;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.PckPersonConInput;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.ResultSetPckPersonCon;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.PckPersonConInput;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.ResultSetPckPersonConOutput;
 import org.mapstruct.Mapper;
 import org.springframework.util.CollectionUtils;
 
@@ -23,7 +23,7 @@ public interface PersonPersistenceMapper {
      * Converte o resultado bruto da procedure (uma lista de linhas) em um único DTO de saída limpo.
      * Esta é a implementação da regra de transformação da camada de persistência para o domínio.
      */
-    default List<Person> toDomain(List<ResultSetPckPersonCon> resultSet) {
+    default List<Person> toDomain(List<ResultSetPckPersonConOutput> resultSet) {
         if (CollectionUtils.isEmpty(resultSet)) {
             return java.util.Collections.emptyList();
         }

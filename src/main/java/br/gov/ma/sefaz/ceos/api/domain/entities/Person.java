@@ -1,10 +1,11 @@
 package br.gov.ma.sefaz.ceos.api.domain.entities;
 
 import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.request.PersonFilter;
+import lombok.Builder;
 
 import java.util.List;
 
-
+@Builder
 public record Person(
 
         String cpf,
@@ -13,7 +14,8 @@ public record Person(
         String birthDate,
         String municipality,
         String uf,
-        List<String> origin
+        List<String> origin,
+        Contact contact
 ) {
 
 
@@ -22,10 +24,7 @@ public record Person(
      * Usado para desacoplar a camada de serviço da conversão de DTO.
      */
     public static Person fromFilter(PersonFilter filter) {
-        return new Person(
-                filter.cpf(), filter.name(), filter.rg(),
-                null, null, null, null
-        );
+        return Person.builder().cpf(filter.cpf()).name(filter.name()).rg(filter.rg()).build();
     }
 
 

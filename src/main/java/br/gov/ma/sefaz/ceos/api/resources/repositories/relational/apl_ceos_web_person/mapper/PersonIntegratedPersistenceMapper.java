@@ -1,10 +1,10 @@
-package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.mapper;
+package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper;
 
 import br.gov.ma.sefaz.ceos.api.domain.entities.*;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.PckPersonDetInput;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.PckPersonDetOutput;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.ResultSetOrigin;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.ResultSetPckPersonDet;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.PckPersonDetInput;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.PckPersonDetOutput;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.ResultSetOrigin;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.ResultSetPckPersonDet;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -58,18 +58,14 @@ public interface PersonIntegratedPersistenceMapper {
                 .map(c -> new Contact(
                         c.getDataCriacao(),
                         c.getDataAtualizacao(),
-                        c.getContato()))
+                        c.getContato(),
+                        null,
+                        null))
                 .findFirst().orElse(null);
 
         Person person = resultSet.getPersonIntegratedList().stream()
-                .map(p -> new Person(
-                        p.getCpf(),
-                        p.getNome(),
-                        p.getRg(),
-                        p.getDataNascimento(),
-                        p.getMunicipio(),
-                        p.getUf(),
-                        null))
+                .map(p -> Person.builder().cpf(p.getCpf()).name(p.getNome()).rg(p.getRg()).birthDate(p.getDataNascimento()).municipality(p.getMunicipio()).uf(p.getUf()
+                ).build())
                 .findFirst().orElse(null);
 
         String origin = resultSet.getOriginList().stream()

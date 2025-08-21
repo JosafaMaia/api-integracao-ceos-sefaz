@@ -40,11 +40,10 @@ public class PersonService {
             Person aggregatedPerson = aggregatePersonData(foundPersons);
             return List.of(aggregatedPerson);
         }
-        return foundPersons;
-
+        return
     }
 
-    public PersonIntegrated searchPersonDataByCPF(PersonIntegrated person) {
+    public PersonIntegrated searchPersonDataByCPF(Person person) {
         return personGateway.getPersonDataByCPF(person);
     }
 
@@ -69,12 +68,7 @@ public class PersonService {
                 .flatMap(p -> p.origin().stream())
                 .distinct()
                 .collect(Collectors.toList());
+         return Person.builder().cpf(mainPersonData.cpf()).name(mainPersonData.name()).rg(mainPersonData.rg()).birthDate(mainPersonData.birthDate()).municipality(mainPersonData.municipality()).uf(mainPersonData.uf()).origin(allOrigins).build();
 
-        // Retorna uma nova pessoa com os dados da principal e todas as origens agregadas.
-        return new Person(
-                mainPersonData.cpf(), mainPersonData.name(), mainPersonData.rg(),
-                mainPersonData.birthDate(), mainPersonData.municipality(), mainPersonData.uf(),
-                allOrigins
-        );
     }
 }

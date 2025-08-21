@@ -3,11 +3,11 @@ package br.gov.ma.sefaz.ceos.api.resources.gateways;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Person;
 import br.gov.ma.sefaz.ceos.api.domain.entities.PersonIntegrated;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PersonGateway;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.PersonRepository;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.mapper.PersonIntegratedPersistenceMapper;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.mapper.PersonPersistenceMapper;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.ResultSetPckPersonCon;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.ResultSetPckPersonDet;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.PersonRepository;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonIntegratedPersistenceMapper;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonPersistenceMapper;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.ResultSetPckPersonConOutput;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.ResultSetPckPersonDet;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -24,7 +24,7 @@ public class PersonGatewayImpl implements PersonGateway {
     @Override
     public List<Person> getPersonsByCNPJOrNameOrRG(Person person) {
         var input = personPersistenceMapper.personToPckPersonConInput(person);
-        List<ResultSetPckPersonCon> results = personRepository.searchPersonsByCpfOrNameOrRg(input);
+        List<ResultSetPckPersonConOutput> results = personRepository.searchPersonsByCpfOrNameOrRg(input);
         return personPersistenceMapper.toDomain(results);
     }
 

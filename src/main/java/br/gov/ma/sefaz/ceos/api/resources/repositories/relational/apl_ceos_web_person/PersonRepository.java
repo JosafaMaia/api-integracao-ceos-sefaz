@@ -1,8 +1,8 @@
-package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person;
+package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person;
 
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.PckPersonCon;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.PckPersonDet;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_use_case_person.pcks.dtos.*;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckPersonCon;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckPersonDet;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -17,11 +17,11 @@ import java.util.List;
 public class PersonRepository {
     private final JdbcTemplate jdbcTemplate;
 
-    public List<ResultSetPckPersonCon> searchPersonsByCpfOrNameOrRg(PckPersonConInput input) {
+    public List<ResultSetPckPersonConOutput> searchPersonsByCpfOrNameOrRg(PckPersonConInput input) {
         var pckPersonCon = new PckPersonCon(jdbcTemplate);
         var hashMap = pckPersonCon.executa(input);
         if (hashMap.containsKey("p_lista_retorno")) {
-            return (List<ResultSetPckPersonCon>) hashMap.get("p_lista_retorno");
+            return (List<ResultSetPckPersonConOutput>) hashMap.get("p_lista_retorno");
         }
         return Collections.emptyList();
     }
@@ -40,5 +40,14 @@ public class PersonRepository {
         }
 
         return retorno;
+    }
+
+    public List<ResultSetPckPersonConOutput> searchPersonsByContact(PckPersonConInput input) {
+        var pckPersonCon = new PckPersonCon(jdbcTemplate);
+        var hashMap = pckPersonCon.executa(input);
+        if (hashMap.containsKey("p_lista_retorno")) {
+            return (List<ResultSetPckPersonConOutput>) hashMap.get("p_lista_retorno");
+        }
+        return Collections.emptyList();
     }
 }
