@@ -42,26 +42,17 @@ public class PersonService {
     return personGateway.getPersonDataByCPF(person);
   }
 
-  /**
-   * Agrega uma lista de ocorrências de pessoa (de diferentes fontes) em uma única entidade Person.
-   * A regra de negócio é usar os dados da primeira ocorrência que não seja da origem "IPVA" como a
-   * fonte principal de dados e combinar todas as origens encontradas.
-   *
-   * @param persons A lista de pessoas retornada pelo gateway.
-   * @return Uma única entidade Person consolidada.
-   */
   private Person aggregatePersonData(List<Person> persons) {
-    // Encontra a primeira pessoa que não é da origem "IPVA" para ser a base.
-    // Se não encontrar, usa a primeira da lista como fallback.
+
     Person mainPersonData =
         persons.stream()
-            .filter(p -> p.origins() != null && !p.origins().contains("IPVA"))
+            .filter(p -> p.origin() != null && !p.origin().contains("IPVA"))
             .findFirst()
             .orElse(persons.get(0));
 
-    // Coleta todas as origens únicas de todas as ocorrências.
     List<String> allOrigins =
-        persons.stream().flatMap(p -> p.origins().stream()).distinct().collect(Collectors.toList());
+        persons.stream().distinct().map(Person::origin).collect(Collectors.toList());
+
     return Person.builder()
         .cpf(mainPersonData.cpf())
         .name(mainPersonData.name())

@@ -7,6 +7,7 @@ import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_p
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonPersistenceMapper;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.ResultSetPckPersonConOutput;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.ResultSetPckPersonDet;
+import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -21,10 +22,23 @@ public class PersonGatewayImpl implements PersonGateway {
 
   @Override
   public List<Person> getPersonsByCNPJOrNameOrRG(Person person) {
-    var input = personPersistenceMapper.personToPckPersonConInput(person);
+
+    var pckPersonConInput = personPersistenceMapper.personToPckPersonConInput(person);
+
     List<ResultSetPckPersonConOutput> results =
-        personRepository.searchPersonsByCpfOrNameOrRg(input);
-    return personPersistenceMapper.toDomain(results);
+        personRepository.searchPersonsByCpfOrNameOrRg(pckPersonConInput);
+
+    if (results == null) {
+      return java.util.Collections.emptyList();
+    }
+
+    List<Person> persons = new ArrayList<>();
+
+    for (ResultSetPckPersonConOutput result : results) {
+      persons.add(personPersistenceMapper.resultSetPckPersonConOutputToPerson(result));
+    }
+
+    return persons;
   }
 
   @Override
