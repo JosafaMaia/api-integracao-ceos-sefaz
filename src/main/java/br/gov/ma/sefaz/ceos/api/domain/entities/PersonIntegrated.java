@@ -4,7 +4,7 @@ import java.util.List;
 
 public record PersonIntegrated(
     List<Address> addressList,
-    List<Vehicle> vehicleList,
-    Contact contact,
+    List<Veiculo> veiculos,
+    List<Contact> contact,
     String origin,
     String originDescription) {}

@@ -6,7 +6,6 @@ import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_p
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonIntegratedPersistenceMapper;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonPersistenceMapper;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.ResultSetPckPersonConOutput;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.ResultSetPckPersonDet;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -43,21 +42,23 @@ public class PersonGatewayImpl implements PersonGateway {
 
   @Override
   public Person getPersonDataByCPF(Person person) {
-    var input = personIntegratedPersistenceMapper.personToPckPersonDetInput(person);
 
-    ResultSetPckPersonDet retorno = personRepository.searchPersonByCpf(input);
+    var pckPersonDetInput = personIntegratedPersistenceMapper.personToPckPersonDetInput(person);
 
-    if (retorno == null) {
+    var resultSetPckPersonDet = personRepository.searchPersonByCpf(pckPersonDetInput);
+
+    if (resultSetPckPersonDet == null) {
       return null;
     }
 
-    var pckPersonDetOutput =
-        personIntegratedPersistenceMapper.resultSetToPckPersonDetOutput(retorno);
+    var personIntegrated =
+        personIntegratedPersistenceMapper.resultSetPckPersonDetToPersonIntegrated(
+            resultSetPckPersonDet);
 
-    if (pckPersonDetOutput == null) {
+    if (personIntegrated == null) {
       return null;
     }
 
-    return personIntegratedPersistenceMapper.pckPersonDetOutputToPerson(pckPersonDetOutput);
+    return null;
   }
 }
