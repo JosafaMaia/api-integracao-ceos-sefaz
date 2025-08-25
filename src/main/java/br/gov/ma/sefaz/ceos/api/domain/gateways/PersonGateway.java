@@ -1,10 +1,10 @@
 package br.gov.ma.sefaz.ceos.api.domain.gateways;
 
-import br.gov.ma.sefaz.ceos.api.domain.entities.Person;
+import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
 import java.util.List;
 
 public interface PersonGateway {
-  List<Person> getPersonsByCNPJOrNameOrRG(Person person);
+  List<Pessoa> getPessoaPorCpfOuNomeOuRg(Pessoa pessoa);
 
-  Person getPersonDataByCPF(Person person);
+  Pessoa getPersonDataByCPF(Pessoa pessoa);
 }

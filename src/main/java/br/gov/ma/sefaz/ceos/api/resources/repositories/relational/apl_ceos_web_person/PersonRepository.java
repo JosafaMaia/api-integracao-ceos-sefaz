@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 public class PersonRepository {
   private final JdbcTemplate jdbcTemplate;
 
-  public List<ResultSetPckPersonConOutput> searchPersonsByCpfOrNameOrRg(PckPersonConInput input) {
+  public List<ResultSetPckPersonConOutput> buscarPessoasPorCpfOuNomeOuRg(PckPersonConInput input) {
     var pckPersonCon = new PckPersonCon(jdbcTemplate);
     var hashMap = pckPersonCon.executa(input);
     if (hashMap.containsKey("p_lista_retorno")) {
@@ -31,10 +31,10 @@ public class PersonRepository {
     var hashMap = pckPersonDet.executa(input);
 
     if (!hashMap.get("p_erro").equals("S")) {
-      retorno.setAddressList((List<ResultSetAddress>) hashMap.get("p_lista_enderecos"));
+      retorno.setEnderecos((List<ResultSetAddress>) hashMap.get("p_lista_enderecos"));
       retorno.setVeiculos((List<ResultSetVehicle>) hashMap.get("p_lista_veiculos"));
       retorno.setOriginList((List<ResultSetOrigin>) hashMap.get("p_lista_origens"));
-      retorno.setContactList((List<ResultSetContact>) hashMap.get("p_lista_contatos"));
+      retorno.setContatos((List<ResultSetContact>) hashMap.get("p_lista_contatos"));
       retorno.setPersonIntegratedList(
           (List<ResultSetPersonIntegrated>) hashMap.get("p_lista_retorno"));
     }

@@ -3,7 +3,7 @@ package br.gov.ma.sefaz.ceos.api.application.controller.person.dto.response;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
-/** DTO para representar a resposta da API com os dados de contato de uma pessoa. */
+/** DTO para representar a resposta da API com os dados de contatos de uma pessoa. */
 public record ContactPersonResponse(
     String name,
     String cpf,
@@ -11,4 +11,4 @@ public record ContactPersonResponse(
     String uf,
     String email,
     String phone,
-    @JsonProperty("origin") List<String> origins) {}
+    @JsonProperty("origem") List<String> origins) {}

@@ -1,8 +1,10 @@
 package br.gov.ma.sefaz.ceos.api.domain.service;
 
-import br.gov.ma.sefaz.ceos.api.domain.entities.Person;
+import br.gov.ma.sefaz.ceos.api.domain.entities.Origem;
+import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PersonGateway;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -16,51 +18,53 @@ public class PersonService {
 
   private final PersonGateway personGateway;
 
-  public List<Person> searchPersonsByCpfOrRgOrName(Person person) {
+  public List<Pessoa> buscarPessoasPorCpfOuRgOuNome(Pessoa pessoa) {
 
-    if (!StringUtils.hasText(person.cpf())
-        && !StringUtils.hasText(person.name())
-        && !StringUtils.hasText(person.rg())) {
+    if (!StringUtils.hasText(pessoa.pessoaFiltro().cpf())
+        && !StringUtils.hasText(pessoa.pessoaFiltro().nome())
+        && !StringUtils.hasText(pessoa.pessoaFiltro().rg())) {
       throw new FiltroInvalidoException(
           "É necessário fornecer ao menos um critério de busca: CPF, Nome ou RG.");
     }
 
-    List<Person> foundPersons = personGateway.getPersonsByCNPJOrNameOrRG(person);
+    List<Pessoa> foundPessoas = personGateway.getPessoaPorCpfOuNomeOuRg(pessoa);
 
-    if (CollectionUtils.isEmpty(foundPersons)) {
+    if (CollectionUtils.isEmpty(foundPessoas)) {
       return java.util.Collections.emptyList();
     }
 
-    if (StringUtils.hasText(person.cpf()) || StringUtils.hasText(person.rg())) {
-      Person aggregatedPerson = aggregatePersonData(foundPersons);
-      return List.of(aggregatedPerson);
+    if (StringUtils.hasText(pessoa.pessoaFiltro().cpf())
+        || StringUtils.hasText(pessoa.pessoaFiltro().rg())) {
+      Pessoa aggregatedPessoa = aggregatePersonData(foundPessoas);
+      return List.of(aggregatedPessoa);
     }
-    return foundPersons;
+    return foundPessoas;
   }
 
-  public Person searchPersonDataByCPF(Person person) {
-    return personGateway.getPersonDataByCPF(person);
+  public Pessoa searchPersonDataByCPF(Pessoa pessoa) {
+    return personGateway.getPersonDataByCPF(pessoa);
   }
 
-  private Person aggregatePersonData(List<Person> persons) {
+  private Pessoa aggregatePersonData(List<Pessoa> pessoas) {
 
-    Person mainPersonData =
-        persons.stream()
-            .filter(p -> p.origin() != null && !p.origin().contains("IPVA"))
+    var dadosPrincipais =
+        pessoas.stream()
+            .filter(
+                pessoa ->
+                    pessoa.origens().stream().anyMatch(item -> !item.origem().contains("IPVA")))
             .findFirst()
-            .orElse(persons.get(0));
+            .orElse(pessoas.get(0));
 
-    List<String> allOrigins =
-        persons.stream().distinct().map(Person::origin).collect(Collectors.toList());
+    List<Origem> origensUnificadas =
+        pessoas.stream()
+            .flatMap(pessoa -> pessoa.origens().stream())
+            .distinct()
+            .sorted(Comparator.comparing(Origem::origem))
+            .collect(Collectors.toList());
 
-    return Person.builder()
-        .cpf(mainPersonData.cpf())
-        .name(mainPersonData.name())
-        .rg(mainPersonData.rg())
-        .birthDate(mainPersonData.birthDate())
-        .municipality(mainPersonData.municipality())
-        .uf(mainPersonData.uf())
-        .origins(allOrigins)
+    return Pessoa.builder()
+        .dadoPessoal(dadosPrincipais.dadoPessoal())
+        .origens(origensUnificadas)
         .build();
   }
 }

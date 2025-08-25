@@ -1,6 +1,7 @@
 package br.gov.ma.sefaz.ceos.api.resources.gateways;
 
-import br.gov.ma.sefaz.ceos.api.domain.entities.Person;
+import br.gov.ma.sefaz.ceos.api.domain.entities.Origem;
+import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PersonGateway;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.PersonRepository;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonIntegratedPersistenceMapper;
@@ -20,30 +21,36 @@ public class PersonGatewayImpl implements PersonGateway {
   private final PersonIntegratedPersistenceMapper personIntegratedPersistenceMapper;
 
   @Override
-  public List<Person> getPersonsByCNPJOrNameOrRG(Person person) {
+  public List<Pessoa> getPessoaPorCpfOuNomeOuRg(Pessoa pessoa) {
 
-    var pckPersonConInput = personPersistenceMapper.personToPckPersonConInput(person);
+    var pckPersonConInput =
+        personPersistenceMapper.pessoaFiltroToPckPersonConInput(pessoa.pessoaFiltro());
 
     List<ResultSetPckPersonConOutput> results =
-        personRepository.searchPersonsByCpfOrNameOrRg(pckPersonConInput);
+        personRepository.buscarPessoasPorCpfOuNomeOuRg(pckPersonConInput);
 
     if (results == null) {
       return java.util.Collections.emptyList();
     }
 
-    List<Person> persons = new ArrayList<>();
+    List<Pessoa> pessoas = new ArrayList<>();
 
     for (ResultSetPckPersonConOutput result : results) {
-      persons.add(personPersistenceMapper.resultSetPckPersonConOutputToPerson(result));
+      List<Origem> origens = new ArrayList<>();
+      var dadoPessoal = personPersistenceMapper.resultSetPckPersonConOutputToDadoPessoal(result);
+      var origem = result.getOrigem();
+      origens.add(Origem.builder().origem(origem).build());
+      var pessoaDomain = Pessoa.builder().dadoPessoal(dadoPessoal).origens(origens).build();
+      pessoas.add(pessoaDomain);
     }
 
-    return persons;
+    return pessoas;
   }
 
   @Override
-  public Person getPersonDataByCPF(Person person) {
+  public Pessoa getPersonDataByCPF(Pessoa pessoa) {
 
-    var pckPersonDetInput = personIntegratedPersistenceMapper.personToPckPersonDetInput(person);
+    var pckPersonDetInput = personIntegratedPersistenceMapper.personToPckPersonDetInput(pessoa);
 
     var resultSetPckPersonDet = personRepository.searchPersonByCpf(pckPersonDetInput);
 

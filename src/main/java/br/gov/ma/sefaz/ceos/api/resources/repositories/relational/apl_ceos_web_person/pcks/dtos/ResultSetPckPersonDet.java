@@ -7,9 +7,9 @@ import lombok.Setter;
 @Getter
 @Setter
 public class ResultSetPckPersonDet {
-  List<ResultSetAddress> addressList;
+  List<ResultSetAddress> enderecos;
   List<ResultSetVehicle> veiculos;
-  List<ResultSetContact> contactList;
+  List<ResultSetContact> contatos;
   List<ResultSetOrigin> originList;
   List<ResultSetPersonIntegrated> personIntegratedList;
 }

@@ -1,12 +1,12 @@
 package br.gov.ma.sefaz.ceos.api.application.controller.person;
 
-import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.request.PersonFilter;
+import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.request.PessoaRequest;
 import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.response.PersonIntegratedResponse;
 import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.response.PersonResponse;
 import br.gov.ma.sefaz.ceos.api.application.controller.person.mapper.PersonIntegratedMapper;
 import br.gov.ma.sefaz.ceos.api.application.controller.person.mapper.PersonMapper;
 import br.gov.ma.sefaz.ceos.api.application.dto.response.ErrorResponse;
-import br.gov.ma.sefaz.ceos.api.domain.entities.Person;
+import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
 import br.gov.ma.sefaz.ceos.api.domain.service.PersonService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -78,13 +78,15 @@ public class PersonController {
                     mediaType = "application/json",
                     schema = @Schema(implementation = ErrorResponse.class)))
       })
-  public ResponseEntity<List<PersonResponse>> findPersonsByCNPJOrNameOrRG(PersonFilter filter) {
+  public ResponseEntity<List<PersonResponse>> buscarPessoasPorCnpjOuNomeOuRg(
+      PessoaRequest pessoaRequest) {
 
-    var person = personMapper.toDomain(filter);
-    List<Person> foundPersons = personService.searchPersonsByCpfOrRgOrName(person);
+    var pessoaFiltro = personMapper.pessoaRequestToPessoaFiltro(pessoaRequest);
+    var pessoa = Pessoa.builder().pessoaFiltro(pessoaFiltro).build();
+    List<Pessoa> foundPessoas = personService.buscarPessoasPorCpfOuRgOuNome(pessoa);
 
     List<PersonResponse> response =
-        foundPersons.stream().map(personMapper::toResponse).collect(Collectors.toList());
+        foundPessoas.stream().map(personMapper::toResponse).collect(Collectors.toList());
 
     return ResponseEntity.ok(response);
   }
@@ -93,7 +95,7 @@ public class PersonController {
   @Operation(
       summary = "Busca dados de uma pessoa através do CPF",
       description =
-          "Retorna lista de endereços e veículos, contato, origem e dados da pessoa a partir do CPF. "
+          "Retorna lista de endereços e veículos, contatos, origem e dados da pessoa a partir do CPF. "
               + "Este endpoint requer 'cpf'.")
   @ApiResponses(
       value = {
@@ -137,7 +139,7 @@ public class PersonController {
   public ResponseEntity<PersonIntegratedResponse> findPersonByCPF(
       @PathVariable String person_document) {
 
-    PersonFilter filter = PersonFilter.builder().cpf(person_document).build();
+    PessoaRequest filter = PessoaRequest.builder().cpf(person_document).build();
     var person = personIntegratedMapper.toDomain(filter);
 
     var personSearched = personService.searchPersonDataByCPF(person);
