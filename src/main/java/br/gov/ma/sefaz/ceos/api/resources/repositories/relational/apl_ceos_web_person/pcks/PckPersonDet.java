@@ -49,8 +49,6 @@ public class PckPersonDet extends StoredProcedure {
     HashMap<String, Object> input = new HashMap<>();
 
     input.put("p_cpf", pckPersonDetInput.getCpf());
-    input.put("p_cod_retorno", new BeanPropertyRowMapper<>(String.class));
-    input.put("p_erro", new BeanPropertyRowMapper<>(String.class));
 
     return execute(input);
   }

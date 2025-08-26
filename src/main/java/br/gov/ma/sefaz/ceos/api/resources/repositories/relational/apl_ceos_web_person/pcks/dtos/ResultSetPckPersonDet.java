@@ -10,6 +10,6 @@ public class ResultSetPckPersonDet {
   List<ResultSetAddress> enderecos;
   List<ResultSetVehicle> veiculos;
   List<ResultSetContact> contatos;
-  List<ResultSetOrigin> originList;
-  List<ResultSetPersonIntegrated> personIntegratedList;
+  List<ResultSetOrigin> origens;
+  ResultSetPersonIntegrated dadoPessoal;
 }

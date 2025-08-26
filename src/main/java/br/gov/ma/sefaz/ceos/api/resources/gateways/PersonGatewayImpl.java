@@ -6,9 +6,11 @@ import br.gov.ma.sefaz.ceos.api.domain.gateways.PersonGateway;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.PersonRepository;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonIntegratedPersistenceMapper;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonPersistenceMapper;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.PckPersonDetInput;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.ResultSetPckPersonConOutput;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -48,24 +50,23 @@ public class PersonGatewayImpl implements PersonGateway {
   }
 
   @Override
-  public Pessoa getPersonDataByCPF(Pessoa pessoa) {
+  public Optional<Pessoa> buscarPessoasPorCPF(String cpf) {
 
-    var pckPersonDetInput = personIntegratedPersistenceMapper.personToPckPersonDetInput(pessoa);
+    var pckPersonDetInput = PckPersonDetInput.builder().cpf(cpf).build();
 
-    var resultSetPckPersonDet = personRepository.searchPersonByCpf(pckPersonDetInput);
+    var resultSetPckPersonDet = personRepository.buscarPessoasPorCPF(pckPersonDetInput);
 
     if (resultSetPckPersonDet == null) {
-      return null;
+      return Optional.empty();
     }
 
-    var personIntegrated =
-        personIntegratedPersistenceMapper.resultSetPckPersonDetToPersonIntegrated(
-            resultSetPckPersonDet);
+    var pessoa =
+        personIntegratedPersistenceMapper.resultSetPckPersonDetToPessoa(resultSetPckPersonDet);
 
-    if (personIntegrated == null) {
-      return null;
+    if (pessoa == null) {
+      return Optional.empty();
     }
 
-    return null;
+    return Optional.of(pessoa);
   }
 }

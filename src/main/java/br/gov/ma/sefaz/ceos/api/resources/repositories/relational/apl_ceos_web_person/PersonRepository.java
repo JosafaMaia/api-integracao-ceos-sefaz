@@ -25,7 +25,7 @@ public class PersonRepository {
     return Collections.emptyList();
   }
 
-  public ResultSetPckPersonDet searchPersonByCpf(PckPersonDetInput input) {
+  public ResultSetPckPersonDet buscarPessoasPorCPF(PckPersonDetInput input) {
     ResultSetPckPersonDet retorno = new ResultSetPckPersonDet();
     var pckPersonDet = new PckPersonDet(jdbcTemplate);
     var hashMap = pckPersonDet.executa(input);
@@ -33,10 +33,14 @@ public class PersonRepository {
     if (!hashMap.get("p_erro").equals("S")) {
       retorno.setEnderecos((List<ResultSetAddress>) hashMap.get("p_lista_enderecos"));
       retorno.setVeiculos((List<ResultSetVehicle>) hashMap.get("p_lista_veiculos"));
-      retorno.setOriginList((List<ResultSetOrigin>) hashMap.get("p_lista_origens"));
+      retorno.setOrigens((List<ResultSetOrigin>) hashMap.get("p_lista_origens"));
       retorno.setContatos((List<ResultSetContact>) hashMap.get("p_lista_contatos"));
-      retorno.setPersonIntegratedList(
-          (List<ResultSetPersonIntegrated>) hashMap.get("p_lista_retorno"));
+
+      List<ResultSetPersonIntegrated> personList =
+          (List<ResultSetPersonIntegrated>) hashMap.get("p_lista_retorno");
+      if (personList != null && !personList.isEmpty()) {
+        retorno.setDadoPessoal(personList.get(0));
+      }
     }
 
     return retorno;

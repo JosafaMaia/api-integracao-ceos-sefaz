@@ -3,6 +3,7 @@ package br.gov.ma.sefaz.ceos.api.domain.service;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Origem;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
+import br.gov.ma.sefaz.ceos.api.domain.exceptions.PessoaNaoEncontradaException;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PersonGateway;
 import java.util.Comparator;
 import java.util.List;
@@ -41,8 +42,11 @@ public class PersonService {
     return foundPessoas;
   }
 
-  public Pessoa searchPersonDataByCPF(Pessoa pessoa) {
-    return personGateway.getPersonDataByCPF(pessoa);
+  public Pessoa buscarPessoasPorCPF(String cpf) {
+    return personGateway
+        .buscarPessoasPorCPF(cpf)
+        .orElseThrow(
+            () -> new PessoaNaoEncontradaException("Pessoa não encontrada para o CPF: " + cpf));
   }
 
   private Pessoa aggregatePersonData(List<Pessoa> pessoas) {
