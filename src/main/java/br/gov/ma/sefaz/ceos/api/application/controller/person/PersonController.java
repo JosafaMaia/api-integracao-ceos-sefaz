@@ -136,15 +136,12 @@ public class PersonController {
                     mediaType = "application/json",
                     schema = @Schema(implementation = ErrorResponse.class)))
       })
-  public ResponseEntity<PersonIntegratedResponse> findPersonByCPF(
+  public ResponseEntity<PersonIntegratedResponse> buscarPessoasPorCPF(
       @PathVariable String person_document) {
 
-    PessoaRequest filter = PessoaRequest.builder().cpf(person_document).build();
-    var person = personIntegratedMapper.toDomain(filter);
+    var pessoa = personService.buscarPessoasPorCPF(person_document);
 
-    var personSearched = personService.searchPersonDataByCPF(person);
-
-    PersonIntegratedResponse response = personIntegratedMapper.toResponse(personSearched);
+    PersonIntegratedResponse response = personIntegratedMapper.toResponse(pessoa);
 
     return ResponseEntity.ok(response);
   }

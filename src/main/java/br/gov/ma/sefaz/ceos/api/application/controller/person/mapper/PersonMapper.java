@@ -27,7 +27,6 @@ public interface PersonMapper {
   @Mapping(source = "dadoPessoal.uf", target = "uf")
   @Mapping(source = "dadoPessoal.rg", target = "rg")
   @Mapping(source = "dadoPessoal.dataNascimento", target = "birthDate")
-  // Usa um método customizado para transformar a lista de objetos Origem em uma lista de Strings
   @Mapping(source = "origens", target = "origins", qualifiedByName = "mapOrigensToStringList")
   PersonResponse toResponse(Pessoa pessoa);
 
