@@ -8,4 +8,6 @@ public interface PersonGateway {
   List<Pessoa> getPessoaPorCpfOuNomeOuRg(Pessoa pessoa);
 
   Optional<Pessoa> buscarPessoasPorCPF(String cpf);
+
+  List<Pessoa> buscarPessoasPorContato(String contato);
 }
