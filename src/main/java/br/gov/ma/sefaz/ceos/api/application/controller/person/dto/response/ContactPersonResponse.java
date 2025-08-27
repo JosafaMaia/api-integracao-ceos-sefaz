@@ -11,4 +11,4 @@ public record ContactPersonResponse(
     String uf,
     String email,
     String phone,
-    @JsonProperty("origem") List<String> origins) {}
+    @JsonProperty("origin") List<String> origins) {}
