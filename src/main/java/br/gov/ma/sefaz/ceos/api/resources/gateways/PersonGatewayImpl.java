@@ -1,6 +1,7 @@
 package br.gov.ma.sefaz.ceos.api.resources.gateways;
 
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
+import br.gov.ma.sefaz.ceos.api.domain.entities.PessoaFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PersonGateway;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.PersonRepository;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonContactPersistenceMapper;
@@ -26,10 +27,9 @@ public class PersonGatewayImpl implements PersonGateway {
   private final PersonContactPersistenceMapper personContactPersistenceMapper;
 
   @Override
-  public List<Pessoa> getPessoaPorCpfOuNomeOuRg(Pessoa pessoa) {
+  public List<Pessoa> getPessoaPorCpfOuNomeOuRg(PessoaFiltro pessoaFiltro) {
 
-    var pckPersonConInput =
-        personPersistenceMapper.pessoaFiltroToPckPersonConInput(pessoa.pessoaFiltro());
+    var pckPersonConInput = personPersistenceMapper.pessoaFiltroToPckPersonConInput(pessoaFiltro);
 
     List<ResultSetPckPersonConOutput> results =
         personRepository.buscarPessoasPorCpfOuNomeOuRg(pckPersonConInput);

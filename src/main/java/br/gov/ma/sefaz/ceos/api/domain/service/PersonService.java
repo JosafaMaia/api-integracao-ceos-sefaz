@@ -2,6 +2,7 @@ package br.gov.ma.sefaz.ceos.api.domain.service;
 
 import br.gov.ma.sefaz.ceos.api.domain.entities.Origem;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
+import br.gov.ma.sefaz.ceos.api.domain.entities.PessoaFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.PessoaNaoEncontradaException;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PersonGateway;
@@ -19,23 +20,22 @@ public class PersonService {
 
   private final PersonGateway personGateway;
 
-  public List<Pessoa> buscarPessoasPorCpfOuRgOuNome(Pessoa pessoa) {
+  public List<Pessoa> buscarPessoasPorCpfOuRgOuNome(PessoaFiltro pessoaFiltro) {
 
-    if (!StringUtils.hasText(pessoa.pessoaFiltro().cpf())
-        && !StringUtils.hasText(pessoa.pessoaFiltro().nome())
-        && !StringUtils.hasText(pessoa.pessoaFiltro().rg())) {
+    if (!StringUtils.hasText(pessoaFiltro.cpf())
+        && !StringUtils.hasText(pessoaFiltro.nome())
+        && !StringUtils.hasText(pessoaFiltro.rg())) {
       throw new FiltroInvalidoException(
           "É necessário fornecer ao menos um critério de busca: CPF, Nome ou RG.");
     }
 
-    List<Pessoa> foundPessoas = personGateway.getPessoaPorCpfOuNomeOuRg(pessoa);
+    List<Pessoa> foundPessoas = personGateway.getPessoaPorCpfOuNomeOuRg(pessoaFiltro);
 
     if (CollectionUtils.isEmpty(foundPessoas)) {
       return java.util.Collections.emptyList();
     }
 
-    if (StringUtils.hasText(pessoa.pessoaFiltro().cpf())
-        || StringUtils.hasText(pessoa.pessoaFiltro().rg())) {
+    if (StringUtils.hasText(pessoaFiltro.cpf()) || StringUtils.hasText(pessoaFiltro.rg())) {
       Pessoa aggregatedPessoa = aggregatePersonData(foundPessoas);
       return List.of(aggregatedPessoa);
     }

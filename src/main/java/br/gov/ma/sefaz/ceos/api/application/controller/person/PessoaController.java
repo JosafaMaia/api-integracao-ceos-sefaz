@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/v1/persons")
 @RequiredArgsConstructor
 @Tag(name = "Pessoas", description = "Operações para o recurso de Pessoa.")
-public class PersonController {
+public class PessoaController {
 
   private final PersonService personService;
   private final PersonMapper personMapper;
@@ -82,8 +82,8 @@ public class PersonController {
       PessoaRequest pessoaRequest) {
 
     var pessoaFiltro = personMapper.pessoaRequestToPessoaFiltro(pessoaRequest);
-    var pessoa = Pessoa.builder().pessoaFiltro(pessoaFiltro).build();
-    List<Pessoa> foundPessoas = personService.buscarPessoasPorCpfOuRgOuNome(pessoa);
+
+    List<Pessoa> foundPessoas = personService.buscarPessoasPorCpfOuRgOuNome(pessoaFiltro);
 
     List<PersonResponse> response =
         foundPessoas.stream().map(personMapper::toResponse).collect(Collectors.toList());

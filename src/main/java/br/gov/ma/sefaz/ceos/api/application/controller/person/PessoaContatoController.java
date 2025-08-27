@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/v1/contacts/persons")
 @RequiredArgsConstructor
 @Tag(name = "Contatos", description = "Operações para o recurso de Contato.")
-public class PersonContactController {
+public class PessoaContatoController {
   private final PersonService personService;
   private final ContactPersonMapper contactPersonMapper;
 
