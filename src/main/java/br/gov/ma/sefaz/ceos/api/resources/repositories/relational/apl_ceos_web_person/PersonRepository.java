@@ -1,6 +1,7 @@
 package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person;
 
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckPersonCon;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckPersonContactCon;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckPersonDet;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.*;
 import java.util.Collections;
@@ -46,11 +47,12 @@ public class PersonRepository {
     return retorno;
   }
 
-  public List<ResultSetPckPersonConOutput> searchPersonsByContact(PckPersonConInput input) {
-    var pckPersonCon = new PckPersonCon(jdbcTemplate);
-    var hashMap = pckPersonCon.executa(input);
+  public List<ResultSetPckPersonContactCon> buscarPessoasPorContato(
+      PckPersonContactConInput input) {
+    var pckPersonContactCon = new PckPersonContactCon(jdbcTemplate);
+    var hashMap = pckPersonContactCon.executa(input);
     if (hashMap.containsKey("p_lista_retorno")) {
-      return (List<ResultSetPckPersonConOutput>) hashMap.get("p_lista_retorno");
+      return (List<ResultSetPckPersonContactCon>) hashMap.get("p_lista_retorno");
     }
     return Collections.emptyList();
   }

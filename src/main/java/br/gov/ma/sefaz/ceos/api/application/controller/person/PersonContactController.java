@@ -1,9 +1,10 @@
 package br.gov.ma.sefaz.ceos.api.application.controller.person;
 
-import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.request.PessoaRequest;
 import br.gov.ma.sefaz.ceos.api.application.controller.person.dto.response.ContactPersonResponse;
-import br.gov.ma.sefaz.ceos.api.application.controller.person.mapper.PersonContactMapper;
+import br.gov.ma.sefaz.ceos.api.application.controller.person.mapper.ContactPersonMapper;
 import br.gov.ma.sefaz.ceos.api.application.dto.response.ErrorResponse;
+import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
+import br.gov.ma.sefaz.ceos.api.domain.service.PersonService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -11,26 +12,28 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/v1/contacts")
+@RequestMapping("/v1/contacts/persons")
 @RequiredArgsConstructor
 @Tag(name = "Contatos", description = "Operações para o recurso de Contato.")
 public class PersonContactController {
-
-  private final PersonContactMapper contactMapper;
+  private final PersonService personService;
+  private final ContactPersonMapper contactPersonMapper;
 
   @GetMapping
   @Operation(
       summary = "Busca contatos de pessoas",
       description =
-          "Retorna uma lista com todas as pessoas com base nos filtros fornecidos. "
-              + "Este endpoint requer 'startDate', 'endDate', e um dos seguintes: 'cpf', 'name', ou 'rg'.")
+          "Retorna uma lista com todas as pessoas de um contato. "
+              + "Este endpoint requer 'contact'.")
   @ApiResponses(
       value = {
         @ApiResponse(
@@ -71,8 +74,14 @@ public class PersonContactController {
                     mediaType = "application/json",
                     schema = @Schema(implementation = ErrorResponse.class)))
       })
-  public ResponseEntity<List<ContactPersonResponse>> findPersonContacts(PessoaRequest filter) {
+  public ResponseEntity<List<ContactPersonResponse>> findPersonContacts(
+      @RequestParam(required = true) String contact) {
 
-    return null;
+    List<Pessoa> foundPessoas = personService.buscarPessoasPorContato(contact);
+
+    List<ContactPersonResponse> response =
+        foundPessoas.stream().map(contactPersonMapper::toResponse).collect(Collectors.toList());
+
+    return ResponseEntity.ok(response);
   }
 }

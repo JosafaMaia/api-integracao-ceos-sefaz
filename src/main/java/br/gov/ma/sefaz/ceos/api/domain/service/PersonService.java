@@ -49,6 +49,10 @@ public class PersonService {
             () -> new PessoaNaoEncontradaException("Pessoa não encontrada para o CPF: " + cpf));
   }
 
+  public List<Pessoa> buscarPessoasPorContato(String contato) {
+    return personGateway.buscarPessoasPorContato(contato);
+  }
+
   private Pessoa aggregatePersonData(List<Pessoa> pessoas) {
 
     var dadosPrincipais =
