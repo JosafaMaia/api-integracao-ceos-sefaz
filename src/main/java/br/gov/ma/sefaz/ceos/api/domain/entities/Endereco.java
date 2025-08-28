@@ -9,4 +9,7 @@ public record Endereco(
     String complemento,
     String municipio,
     String uf,
-    String cep) {}
+    String cep,
+    String pais,
+    String latitude,
+    String longitude) {}

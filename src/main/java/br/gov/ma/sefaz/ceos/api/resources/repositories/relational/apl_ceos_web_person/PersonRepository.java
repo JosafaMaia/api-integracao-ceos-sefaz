@@ -1,5 +1,6 @@
 package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person;
 
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckEnderecoPessoaCon;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckPersonCon;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckPersonContactCon;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckPersonDet;
@@ -17,6 +18,7 @@ import org.springframework.stereotype.Component;
 public class PersonRepository {
   private final JdbcTemplate jdbcTemplate;
 
+  @SuppressWarnings("unchecked")
   public List<ResultSetPckPersonConOutput> buscarPessoasPorCpfOuNomeOuRg(PckPersonConInput input) {
     var pckPersonCon = new PckPersonCon(jdbcTemplate);
     var hashMap = pckPersonCon.executa(input);
@@ -26,6 +28,7 @@ public class PersonRepository {
     return Collections.emptyList();
   }
 
+  @SuppressWarnings("unchecked")
   public ResultSetPckPersonDet buscarPessoasPorCPF(PckPersonDetInput input) {
     ResultSetPckPersonDet retorno = new ResultSetPckPersonDet();
     var pckPersonDet = new PckPersonDet(jdbcTemplate);
@@ -47,6 +50,7 @@ public class PersonRepository {
     return retorno;
   }
 
+  @SuppressWarnings("unchecked")
   public List<ResultSetPckPersonContactCon> buscarPessoasPorContato(
       PckPersonContactConInput input) {
     var pckPersonContactCon = new PckPersonContactCon(jdbcTemplate);
@@ -54,6 +58,18 @@ public class PersonRepository {
     if (hashMap.containsKey("p_lista_retorno")) {
       return (List<ResultSetPckPersonContactCon>) hashMap.get("p_lista_retorno");
     }
+    return Collections.emptyList();
+  }
+
+  @SuppressWarnings("unchecked")
+  public List<ResultSetPckEnderecoPessoaConOutPut> buscarPessoasPorEndereco(
+      PckEnderecoPessoaConInput pckEnderecoPessoaConInput) {
+    var pckEnderecoPessoaCon = new PckEnderecoPessoaCon(jdbcTemplate);
+    var hashMap = pckEnderecoPessoaCon.executa(pckEnderecoPessoaConInput);
+    if (hashMap.containsKey("p_lista_retorno")) {
+      return (List<ResultSetPckEnderecoPessoaConOutPut>) hashMap.get("p_lista_retorno");
+    }
+    // Retornar uma lista vazia em vez de nulo para evitar NullPointerException
     return Collections.emptyList();
   }
 }

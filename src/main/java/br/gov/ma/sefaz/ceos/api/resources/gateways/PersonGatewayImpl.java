@@ -1,9 +1,11 @@
 package br.gov.ma.sefaz.ceos.api.resources.gateways;
 
+import br.gov.ma.sefaz.ceos.api.domain.entities.EnderecoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
 import br.gov.ma.sefaz.ceos.api.domain.entities.PessoaFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PersonGateway;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.PersonRepository;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.EnderecoPessoaPersistenceMapper;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonContactPersistenceMapper;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonIntegratedPersistenceMapper;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonPersistenceMapper;
@@ -25,6 +27,7 @@ public class PersonGatewayImpl implements PersonGateway {
   private final PersonPersistenceMapper personPersistenceMapper;
   private final PersonIntegratedPersistenceMapper personIntegratedPersistenceMapper;
   private final PersonContactPersistenceMapper personContactPersistenceMapper;
+  private final EnderecoPessoaPersistenceMapper enderecoPessoaPersistenceMapper;
 
   @Override
   public List<Pessoa> getPessoaPorCpfOuNomeOuRg(PessoaFiltro pessoaFiltro) {
@@ -83,6 +86,27 @@ public class PersonGatewayImpl implements PersonGateway {
                             personContactPersistenceMapper.resultSetPckPersonContactConToOrigem(
                                 result)))
                     .build())
+        .collect(Collectors.toList());
+  }
+
+  @Override
+  public List<Pessoa> buscarPessoasPorEndereco(EnderecoFiltro enderecoFiltro) {
+    var pckEnderecoPessoaConInput =
+        enderecoPessoaPersistenceMapper.enderecoFiltroToPckEnderecoPessoaConInput(enderecoFiltro);
+    var results = personRepository.buscarPessoasPorEndereco(pckEnderecoPessoaConInput);
+
+    return Optional.ofNullable(results).orElseGet(Collections::emptyList).stream()
+        .map(
+            result -> {
+              var dadoPessoal = enderecoPessoaPersistenceMapper.resultSetToDadoPessoal(result);
+              var endereco = enderecoPessoaPersistenceMapper.resultSetToEndereco(result);
+              var origem = enderecoPessoaPersistenceMapper.resultSetToOrigem(result);
+              return Pessoa.builder()
+                  .dadoPessoal(dadoPessoal)
+                  .endereco(endereco)
+                  .origens(Collections.singletonList(origem))
+                  .build();
+            })
         .collect(Collectors.toList());
   }
 }
