@@ -9,4 +9,5 @@ public record Pessoa(
     List<Endereco> enderecos,
     List<Veiculo> veiculos,
     List<Contato> contatos,
-    List<Origem> origens) {}
+    List<Origem> origens,
+    Endereco endereco) {}

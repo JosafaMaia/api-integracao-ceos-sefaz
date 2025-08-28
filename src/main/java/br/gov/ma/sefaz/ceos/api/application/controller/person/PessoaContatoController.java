@@ -25,14 +25,15 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @Tag(name = "Contatos", description = "Operações para o recurso de Contato.")
 public class PessoaContatoController {
+
   private final PersonService personService;
   private final ContactPersonMapper contactPersonMapper;
 
   @GetMapping
   @Operation(
-      summary = "Busca contatos de pessoas",
+      summary = "Busca as pessoas de um endereço",
       description =
-          "Retorna uma lista com todas as pessoas de um contato. "
+          "Retorna uma lista com todas as pessoas de um endereço. "
               + "Este endpoint requer 'contact'.")
   @ApiResponses(
       value = {
