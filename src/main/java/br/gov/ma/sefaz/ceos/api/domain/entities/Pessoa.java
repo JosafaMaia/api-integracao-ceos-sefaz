@@ -10,4 +10,4 @@ public record Pessoa(
     List<Veiculo> veiculos,
     List<Contato> contatos,
     List<Origem> origens,
-    PessoaFiltro pessoaFiltro) {}
+    Endereco endereco) {}

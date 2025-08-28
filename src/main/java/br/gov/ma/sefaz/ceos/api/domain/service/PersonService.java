@@ -1,13 +1,17 @@
 package br.gov.ma.sefaz.ceos.api.domain.service;
 
+import br.gov.ma.sefaz.ceos.api.domain.entities.EnderecoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Origem;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
+import br.gov.ma.sefaz.ceos.api.domain.entities.PessoaFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.PessoaNaoEncontradaException;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PersonGateway;
+import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -19,27 +23,14 @@ public class PersonService {
 
   private final PersonGateway personGateway;
 
-  public List<Pessoa> buscarPessoasPorCpfOuRgOuNome(Pessoa pessoa) {
-
-    if (!StringUtils.hasText(pessoa.pessoaFiltro().cpf())
-        && !StringUtils.hasText(pessoa.pessoaFiltro().nome())
-        && !StringUtils.hasText(pessoa.pessoaFiltro().rg())) {
-      throw new FiltroInvalidoException(
-          "É necessário fornecer ao menos um critério de busca: CPF, Nome ou RG.");
-    }
-
-    List<Pessoa> foundPessoas = personGateway.getPessoaPorCpfOuNomeOuRg(pessoa);
-
-    if (CollectionUtils.isEmpty(foundPessoas)) {
-      return java.util.Collections.emptyList();
-    }
-
-    if (StringUtils.hasText(pessoa.pessoaFiltro().cpf())
-        || StringUtils.hasText(pessoa.pessoaFiltro().rg())) {
-      Pessoa aggregatedPessoa = aggregatePersonData(foundPessoas);
-      return List.of(aggregatedPessoa);
-    }
-    return foundPessoas;
+  public List<Pessoa> buscarPessoasPorCpfOuRgOuNome(PessoaFiltro pessoaFiltro) {
+    validarFiltroPessoa(pessoaFiltro);
+    List<Pessoa> foundPessoas = personGateway.getPessoaPorCpfOuNomeOuRg(pessoaFiltro);
+    return CollectionUtils.isEmpty(foundPessoas)
+        ? java.util.Collections.emptyList()
+        : (StringUtils.hasText(pessoaFiltro.cpf()) || StringUtils.hasText(pessoaFiltro.rg()))
+            ? List.of(aggregatePersonData(foundPessoas))
+            : foundPessoas;
   }
 
   public Pessoa buscarPessoasPorCPF(String cpf) {
@@ -51,6 +42,11 @@ public class PersonService {
 
   public List<Pessoa> buscarPessoasPorContato(String contato) {
     return personGateway.buscarPessoasPorContato(contato);
+  }
+
+  public List<Pessoa> buscarPessoasPorEndereco(EnderecoFiltro enderecoFiltro) {
+    validarFiltroEndereco(enderecoFiltro);
+    return personGateway.buscarPessoasPorEndereco(enderecoFiltro);
   }
 
   private Pessoa aggregatePersonData(List<Pessoa> pessoas) {
@@ -74,5 +70,47 @@ public class PersonService {
         .dadoPessoal(dadosPrincipais.dadoPessoal())
         .origens(origensUnificadas)
         .build();
+  }
+
+  private void validarFiltroEndereco(EnderecoFiltro enderecoFiltro) {
+    boolean possuiFiltroDeEndereco =
+        Stream.of(
+                enderecoFiltro.logradouro(),
+                enderecoFiltro.numero(),
+                enderecoFiltro.bairro(),
+                enderecoFiltro.municipio(),
+                enderecoFiltro.uf(),
+                enderecoFiltro.cep())
+            .anyMatch(StringUtils::hasText);
+
+    boolean possuiFiltroDeData =
+        enderecoFiltro.dataInicial() != null && enderecoFiltro.dataFinal() != null;
+
+    if (!possuiFiltroDeEndereco && !possuiFiltroDeData) {
+      throw new FiltroInvalidoException(
+          "É necessário fornecer ao menos um filtro de endereço (street, number, district, municipality, uf, zip_code) OU um par de datas (start_date/end_date).");
+    }
+
+    if (possuiFiltroDeData) {
+      if (enderecoFiltro.dataInicial().isAfter(enderecoFiltro.dataFinal())) {
+        throw new FiltroInvalidoException("A data inicial não pode ser posterior à data final.");
+      }
+
+      if (ChronoUnit.MONTHS.between(enderecoFiltro.dataInicial(), enderecoFiltro.dataFinal()) > 6) {
+        throw new FiltroInvalidoException(
+            "O intervalo entre as datas não pode ser superior a seis meses.");
+      }
+    }
+  }
+
+  private void validarFiltroPessoa(PessoaFiltro pessoaFiltro) {
+    boolean nenhumFiltroPreenchido =
+        Stream.of(pessoaFiltro.cpf(), pessoaFiltro.nome(), pessoaFiltro.rg())
+            .noneMatch(StringUtils::hasText);
+
+    if (nenhumFiltroPreenchido) {
+      throw new FiltroInvalidoException(
+          "É necessário fornecer ao menos um critério de busca: CPF, Nome ou RG.");
+    }
   }
 }
