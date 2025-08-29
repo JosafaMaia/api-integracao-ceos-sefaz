@@ -1,53 +1,75 @@
 package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person;
 
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckEnderecoPessoaCon;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckPersonCon;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckPersonContactCon;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckPersonDet;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.*;
+import java.util.Collections;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
-import java.util.Collections;
-import java.util.List;
-
 @Component
 @RequiredArgsConstructor
 @Slf4j
 public class PersonRepository {
-    private final JdbcTemplate jdbcTemplate;
+  private final JdbcTemplate jdbcTemplate;
 
-    public List<ResultSetPckPersonConOutput> searchPersonsByCpfOrNameOrRg(PckPersonConInput input) {
-        var pckPersonCon = new PckPersonCon(jdbcTemplate);
-        var hashMap = pckPersonCon.executa(input);
-        if (hashMap.containsKey("p_lista_retorno")) {
-            return (List<ResultSetPckPersonConOutput>) hashMap.get("p_lista_retorno");
-        }
-        return Collections.emptyList();
+  @SuppressWarnings("unchecked")
+  public List<ResultSetPckPersonConOutput> buscarPessoasPorCpfOuNomeOuRg(PckPersonConInput input) {
+    var pckPersonCon = new PckPersonCon(jdbcTemplate);
+    var hashMap = pckPersonCon.executa(input);
+    if (hashMap.containsKey("p_lista_retorno")) {
+      return (List<ResultSetPckPersonConOutput>) hashMap.get("p_lista_retorno");
+    }
+    return Collections.emptyList();
+  }
+
+  @SuppressWarnings("unchecked")
+  public ResultSetPckPersonDet buscarPessoasPorCPF(PckPersonDetInput input) {
+    ResultSetPckPersonDet retorno = new ResultSetPckPersonDet();
+    var pckPersonDet = new PckPersonDet(jdbcTemplate);
+    var hashMap = pckPersonDet.executa(input);
+
+    if (!hashMap.get("p_erro").equals("S")) {
+      retorno.setEnderecos((List<ResultSetAddress>) hashMap.get("p_lista_enderecos"));
+      retorno.setVeiculos((List<ResultSetVehicle>) hashMap.get("p_lista_veiculos"));
+      retorno.setOrigens((List<ResultSetOrigin>) hashMap.get("p_lista_origens"));
+      retorno.setContatos((List<ResultSetContact>) hashMap.get("p_lista_contatos"));
+      
+      List<ResultSetPersonIntegrated> personList =
+          (List<ResultSetPersonIntegrated>) hashMap.get("p_lista_retorno");
+      if (personList != null && !personList.isEmpty()) {
+        retorno.setDadoPessoal(personList.get(0));
+      }
     }
 
-    public ResultSetPckPersonDet searchPersonByCpf(PckPersonDetInput input) {
-        ResultSetPckPersonDet retorno = new ResultSetPckPersonDet();
-        var pckPersonDet = new PckPersonDet(jdbcTemplate);
-        var hashMap = pckPersonDet.executa(input);
+    return retorno;
+  }
 
-        if (!hashMap.get("p_erro").equals("S")) {
-            retorno.setAddressList((List<ResultSetAddress>) hashMap.get("p_lista_enderecos"));
-            retorno.setVehicleList((List<ResultSetVehicle>) hashMap.get("p_lista_veiculos"));
-            retorno.setOriginList((List<ResultSetOrigin>) hashMap.get("p_lista_origens"));
-            retorno.setContactList((List<ResultSetContact>) hashMap.get("p_lista_contatos"));
-            retorno.setPersonIntegratedList((List<ResultSetPersonIntegrated>) hashMap.get("p_lista_retorno"));
-        }
-
-        return retorno;
+  @SuppressWarnings("unchecked")
+  public List<ResultSetPckPersonContactCon> buscarPessoasPorContato(
+      PckPersonContactConInput input) {
+    var pckPersonContactCon = new PckPersonContactCon(jdbcTemplate);
+    var hashMap = pckPersonContactCon.executa(input);
+    if (hashMap.containsKey("p_lista_retorno")) {
+      return (List<ResultSetPckPersonContactCon>) hashMap.get("p_lista_retorno");
     }
+    return Collections.emptyList();
+  }
 
-    public List<ResultSetPckPersonConOutput> searchPersonsByContact(PckPersonConInput input) {
-        var pckPersonCon = new PckPersonCon(jdbcTemplate);
-        var hashMap = pckPersonCon.executa(input);
-        if (hashMap.containsKey("p_lista_retorno")) {
-            return (List<ResultSetPckPersonConOutput>) hashMap.get("p_lista_retorno");
-        }
-        return Collections.emptyList();
+  @SuppressWarnings("unchecked")
+  public List<ResultSetPckEnderecoPessoaConOutPut> buscarPessoasPorEndereco(
+      PckEnderecoPessoaConInput pckEnderecoPessoaConInput) {
+    var pckEnderecoPessoaCon = new PckEnderecoPessoaCon(jdbcTemplate);
+    var hashMap = pckEnderecoPessoaCon.executa(pckEnderecoPessoaConInput);
+    if (hashMap.containsKey("p_lista_retorno")) {
+      return (List<ResultSetPckEnderecoPessoaConOutPut>) hashMap.get("p_lista_retorno");
     }
+    // Retornar uma lista vazia em vez de nulo para evitar NullPointerException
+    return Collections.emptyList();
+  }
 }

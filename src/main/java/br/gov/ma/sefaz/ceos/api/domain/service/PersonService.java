@@ -1,10 +1,17 @@
 package br.gov.ma.sefaz.ceos.api.domain.service;
 
-import br.gov.ma.sefaz.ceos.api.domain.entities.Person;
+import br.gov.ma.sefaz.ceos.api.domain.entities.EnderecoFiltro;
+import br.gov.ma.sefaz.ceos.api.domain.entities.Origem;
+import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
+import br.gov.ma.sefaz.ceos.api.domain.entities.PessoaFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
+import br.gov.ma.sefaz.ceos.api.domain.exceptions.PessoaNaoEncontradaException;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PersonGateway;
+import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -16,51 +23,94 @@ public class PersonService {
 
   private final PersonGateway personGateway;
 
-  public List<Person> searchPersonsByCpfOrRgOrName(Person person) {
+  public List<Pessoa> buscarPessoasPorCpfOuRgOuNome(PessoaFiltro pessoaFiltro) {
+    validarFiltroPessoa(pessoaFiltro);
+    List<Pessoa> foundPessoas = personGateway.getPessoaPorCpfOuNomeOuRg(pessoaFiltro);
+    return CollectionUtils.isEmpty(foundPessoas)
+        ? java.util.Collections.emptyList()
+        : (StringUtils.hasText(pessoaFiltro.cpf()) || StringUtils.hasText(pessoaFiltro.rg()))
+            ? List.of(aggregatePersonData(foundPessoas))
+            : foundPessoas;
+  }
 
-    if (!StringUtils.hasText(person.cpf())
-        && !StringUtils.hasText(person.name())
-        && !StringUtils.hasText(person.rg())) {
+  public Pessoa buscarPessoasPorCPF(String cpf) {
+    return personGateway
+        .buscarPessoasPorCPF(cpf)
+        .orElseThrow(
+            () -> new PessoaNaoEncontradaException("Pessoa não encontrada para o CPF: " + cpf));
+  }
+
+  public List<Pessoa> buscarPessoasPorContato(String contato) {
+    return personGateway.buscarPessoasPorContato(contato);
+  }
+
+  public List<Pessoa> buscarPessoasPorEndereco(EnderecoFiltro enderecoFiltro) {
+    validarFiltroEndereco(enderecoFiltro);
+    return personGateway.buscarPessoasPorEndereco(enderecoFiltro);
+  }
+
+  private Pessoa aggregatePersonData(List<Pessoa> pessoas) {
+
+    var dadosPrincipais =
+        pessoas.stream()
+            .filter(
+                pessoa ->
+                    pessoa.origens().stream().anyMatch(item -> !item.origem().contains("IPVA")))
+            .findFirst()
+            .orElse(pessoas.get(0));
+
+    List<Origem> origensUnificadas =
+        pessoas.stream()
+            .flatMap(pessoa -> pessoa.origens().stream())
+            .distinct()
+            .sorted(Comparator.comparing(Origem::origem))
+            .collect(Collectors.toList());
+
+    return Pessoa.builder()
+        .dadoPessoal(dadosPrincipais.dadoPessoal())
+        .origens(origensUnificadas)
+        .build();
+  }
+
+  private void validarFiltroEndereco(EnderecoFiltro enderecoFiltro) {
+    boolean possuiFiltroDeEndereco =
+        Stream.of(
+                enderecoFiltro.logradouro(),
+                enderecoFiltro.numero(),
+                enderecoFiltro.bairro(),
+                enderecoFiltro.municipio(),
+                enderecoFiltro.uf(),
+                enderecoFiltro.cep())
+            .anyMatch(StringUtils::hasText);
+
+    boolean possuiFiltroDeData =
+        enderecoFiltro.dataInicial() != null && enderecoFiltro.dataFinal() != null;
+
+    if (!possuiFiltroDeEndereco && !possuiFiltroDeData) {
+      throw new FiltroInvalidoException(
+          "É necessário fornecer ao menos um filtro de endereço (street, number, district, municipality, uf, zip_code) OU um par de datas (start_date/end_date).");
+    }
+
+    if (possuiFiltroDeData) {
+      if (enderecoFiltro.dataInicial().isAfter(enderecoFiltro.dataFinal())) {
+        throw new FiltroInvalidoException("A data inicial não pode ser posterior à data final.");
+      }
+
+      if (ChronoUnit.MONTHS.between(enderecoFiltro.dataInicial(), enderecoFiltro.dataFinal()) > 6) {
+        throw new FiltroInvalidoException(
+            "O intervalo entre as datas não pode ser superior a seis meses.");
+      }
+    }
+  }
+
+  private void validarFiltroPessoa(PessoaFiltro pessoaFiltro) {
+    boolean nenhumFiltroPreenchido =
+        Stream.of(pessoaFiltro.cpf(), pessoaFiltro.nome(), pessoaFiltro.rg())
+            .noneMatch(StringUtils::hasText);
+
+    if (nenhumFiltroPreenchido) {
       throw new FiltroInvalidoException(
           "É necessário fornecer ao menos um critério de busca: CPF, Nome ou RG.");
     }
-
-    List<Person> foundPersons = personGateway.getPersonsByCNPJOrNameOrRG(person);
-
-    if (CollectionUtils.isEmpty(foundPersons)) {
-      return java.util.Collections.emptyList();
-    }
-
-    if (StringUtils.hasText(person.cpf()) || StringUtils.hasText(person.rg())) {
-      Person aggregatedPerson = aggregatePersonData(foundPersons);
-      return List.of(aggregatedPerson);
-    }
-    return foundPersons;
-  }
-
-  public Person searchPersonDataByCPF(Person person) {
-    return personGateway.getPersonDataByCPF(person);
-  }
-
-  private Person aggregatePersonData(List<Person> persons) {
-
-    Person mainPersonData =
-        persons.stream()
-            .filter(p -> p.origin() != null && !p.origin().contains("IPVA"))
-            .findFirst()
-            .orElse(persons.get(0));
-
-    List<String> allOrigins =
-        persons.stream().distinct().map(Person::origin).collect(Collectors.toList());
-
-    return Person.builder()
-        .cpf(mainPersonData.cpf())
-        .name(mainPersonData.name())
-        .rg(mainPersonData.rg())
-        .birthDate(mainPersonData.birthDate())
-        .municipality(mainPersonData.municipality())
-        .uf(mainPersonData.uf())
-        .origins(allOrigins)
-        .build();
   }
 }

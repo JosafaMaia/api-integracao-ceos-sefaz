@@ -4,5 +4,5 @@ import java.time.LocalDate;
 import lombok.Builder;
 
 @Builder
-public record PersonFilter(
-    LocalDate startDate, LocalDate endDate, String cpf, String name, String rg, int page) {}
+public record PessoaRequest(
+    LocalDate startDate, LocalDate endDate, String cpf, String name, String rg, Integer page) {}

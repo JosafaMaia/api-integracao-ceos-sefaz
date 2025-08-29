@@ -1,18 +1,17 @@
 package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper;
 
-import br.gov.ma.sefaz.ceos.api.domain.entities.Person;
+import br.gov.ma.sefaz.ceos.api.domain.entities.DadoPessoal;
+import br.gov.ma.sefaz.ceos.api.domain.entities.Origem;
+import br.gov.ma.sefaz.ceos.api.domain.entities.PessoaFiltro;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.PckPersonConInput;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.ResultSetPckPersonConOutput;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface PersonPersistenceMapper {
+  PckPersonConInput pessoaFiltroToPckPersonConInput(PessoaFiltro pessoaFiltro);
 
-  @Mapping(target = "startDate", ignore = true)
-  @Mapping(target = "endDate", ignore = true)
-  @Mapping(target = "page", ignore = true)
-  PckPersonConInput personToPckPersonConInput(Person person);
+  DadoPessoal resultSetPckPersonConOutputToDadoPessoal(ResultSetPckPersonConOutput resultSet);
 
-  Person resultSetPckPersonConOutputToPerson(ResultSetPckPersonConOutput resultSet);
+  Origem resultSetPckPersonContactConToOrigem(ResultSetPckPersonConOutput resultSet);
 }

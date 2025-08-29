@@ -1,14 +1,21 @@
 package br.gov.ma.sefaz.ceos.api.resources.gateways;
 
-import br.gov.ma.sefaz.ceos.api.domain.entities.Person;
+import br.gov.ma.sefaz.ceos.api.domain.entities.EnderecoFiltro;
+import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
+import br.gov.ma.sefaz.ceos.api.domain.entities.PessoaFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PersonGateway;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.PersonRepository;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.EnderecoPessoaPersistenceMapper;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonContactPersistenceMapper;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonIntegratedPersistenceMapper;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.mapper.PersonPersistenceMapper;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.PckPersonContactConInput;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.PckPersonDetInput;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.ResultSetPckPersonConOutput;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos.ResultSetPckPersonDet;
-import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -19,45 +26,87 @@ public class PersonGatewayImpl implements PersonGateway {
   private final PersonRepository personRepository;
   private final PersonPersistenceMapper personPersistenceMapper;
   private final PersonIntegratedPersistenceMapper personIntegratedPersistenceMapper;
+  private final PersonContactPersistenceMapper personContactPersistenceMapper;
+  private final EnderecoPessoaPersistenceMapper enderecoPessoaPersistenceMapper;
 
   @Override
-  public List<Person> getPersonsByCNPJOrNameOrRG(Person person) {
+  public List<Pessoa> getPessoaPorCpfOuNomeOuRg(PessoaFiltro pessoaFiltro) {
 
-    var pckPersonConInput = personPersistenceMapper.personToPckPersonConInput(person);
+    var pckPersonConInput = personPersistenceMapper.pessoaFiltroToPckPersonConInput(pessoaFiltro);
 
     List<ResultSetPckPersonConOutput> results =
-        personRepository.searchPersonsByCpfOrNameOrRg(pckPersonConInput);
+        personRepository.buscarPessoasPorCpfOuNomeOuRg(pckPersonConInput);
 
-    if (results == null) {
-      return java.util.Collections.emptyList();
-    }
-
-    List<Person> persons = new ArrayList<>();
-
-    for (ResultSetPckPersonConOutput result : results) {
-      persons.add(personPersistenceMapper.resultSetPckPersonConOutputToPerson(result));
-    }
-
-    return persons;
+    return Optional.ofNullable(results).orElseGet(Collections::emptyList).stream()
+        .map(
+            result -> {
+              var dadoPessoal =
+                  personPersistenceMapper.resultSetPckPersonConOutputToDadoPessoal(result);
+              var origem = personPersistenceMapper.resultSetPckPersonContactConToOrigem(result);
+              return Pessoa.builder()
+                  .dadoPessoal(dadoPessoal)
+                  .origens(Collections.singletonList(origem))
+                  .build();
+            })
+        .collect(Collectors.toList());
   }
 
   @Override
-  public Person getPersonDataByCPF(Person person) {
-    var input = personIntegratedPersistenceMapper.personToPckPersonDetInput(person);
+  public Optional<Pessoa> buscarPessoasPorCPF(String cpf) {
 
-    ResultSetPckPersonDet retorno = personRepository.searchPersonByCpf(input);
+    return Optional.ofNullable(PckPersonDetInput.builder().cpf(cpf).build())
+        .map(personRepository::buscarPessoasPorCPF)
+        .map(personIntegratedPersistenceMapper::resultSetPckPersonDetToPessoa);
+  }
 
-    if (retorno == null) {
-      return null;
+  @Override
+  public List<Pessoa> buscarPessoasPorContato(String contato) {
+
+    var pckPersonContactConInput = PckPersonContactConInput.builder().contato(contato).build();
+
+    var results = personRepository.buscarPessoasPorContato(pckPersonContactConInput);
+
+    if (results == null || results.isEmpty()) {
+      return Collections.emptyList();
     }
 
-    var pckPersonDetOutput =
-        personIntegratedPersistenceMapper.resultSetToPckPersonDetOutput(retorno);
+    return results.stream()
+        .map(
+            result ->
+                Pessoa.builder()
+                    .dadoPessoal(
+                        personContactPersistenceMapper.resultSetPckPersonContactConToDadoPessoal(
+                            result))
+                    .contatos(
+                        Collections.singletonList(
+                            personContactPersistenceMapper.resultSetPckPersonContactConToContato(
+                                result)))
+                    .origens(
+                        Collections.singletonList(
+                            personContactPersistenceMapper.resultSetPckPersonContactConToOrigem(
+                                result)))
+                    .build())
+        .collect(Collectors.toList());
+  }
 
-    if (pckPersonDetOutput == null) {
-      return null;
-    }
+  @Override
+  public List<Pessoa> buscarPessoasPorEndereco(EnderecoFiltro enderecoFiltro) {
+    var pckEnderecoPessoaConInput =
+        enderecoPessoaPersistenceMapper.enderecoFiltroToPckEnderecoPessoaConInput(enderecoFiltro);
+    var results = personRepository.buscarPessoasPorEndereco(pckEnderecoPessoaConInput);
 
-    return personIntegratedPersistenceMapper.pckPersonDetOutputToPerson(pckPersonDetOutput);
+    return Optional.ofNullable(results).orElseGet(Collections::emptyList).stream()
+        .map(
+            result -> {
+              var dadoPessoal = enderecoPessoaPersistenceMapper.resultSetToDadoPessoal(result);
+              var endereco = enderecoPessoaPersistenceMapper.resultSetToEndereco(result);
+              var origem = enderecoPessoaPersistenceMapper.resultSetToOrigem(result);
+              return Pessoa.builder()
+                  .dadoPessoal(dadoPessoal)
+                  .endereco(endereco)
+                  .origens(Collections.singletonList(origem))
+                  .build();
+            })
+        .collect(Collectors.toList());
   }
 }

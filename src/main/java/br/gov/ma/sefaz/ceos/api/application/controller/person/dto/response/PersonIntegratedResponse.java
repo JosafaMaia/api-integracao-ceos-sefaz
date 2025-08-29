@@ -1,13 +1,16 @@
 package br.gov.ma.sefaz.ceos.api.application.controller.person.dto.response;
 
-import br.gov.ma.sefaz.ceos.api.domain.entities.*;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
+import br.gov.ma.sefaz.ceos.api.application.dto.response.ContatoResponse;
+import br.gov.ma.sefaz.ceos.api.application.dto.response.DadoPessoalResponse;
+import br.gov.ma.sefaz.ceos.api.application.dto.response.EnderecoResponse;
+import br.gov.ma.sefaz.ceos.api.application.dto.response.VeiculoResponse;
+
 public record PersonIntegratedResponse(
-    @JsonProperty("addresses") List<Address> addressList,
-    @JsonProperty("vehicles") List<Vehicle> vehicleList,
-    @JsonProperty("contacts") List<Contact> contacts,
-    @JsonProperty("personal_data") Person person,
+    List<EnderecoResponse> addresses,
+    List<VeiculoResponse> vehicles,
+    List<ContatoResponse> contacts,
+    DadoPessoalResponse personal_data,
     String origin,
     String originDescription) {}
