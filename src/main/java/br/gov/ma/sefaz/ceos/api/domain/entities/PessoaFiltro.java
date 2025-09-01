@@ -1,4 +1,11 @@
 package br.gov.ma.sefaz.ceos.api.domain.entities;
 
+import java.time.LocalDate;
+
 public record PessoaFiltro(
-    Integer pagina, String dataInicial, String dataFinal, String cpf, String rg, String nome) {}
+    Integer pagina,
+    LocalDate dataInicial,
+    LocalDate dataFinal,
+    String cpf,
+    String rg,
+    String nome) {}

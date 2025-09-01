@@ -7,6 +7,7 @@ import br.gov.ma.sefaz.ceos.api.domain.entities.PessoaFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.PessoaNaoEncontradaException;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PersonGateway;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
 import java.util.List;
@@ -92,14 +93,18 @@ public class PersonService {
     }
 
     if (possuiFiltroDeData) {
-      if (enderecoFiltro.dataInicial().isAfter(enderecoFiltro.dataFinal())) {
-        throw new FiltroInvalidoException("A data inicial não pode ser posterior à data final.");
-      }
+      validarPeriodoDeDatas(enderecoFiltro.dataInicial(), enderecoFiltro.dataFinal());
+    }
+  }
 
-      if (ChronoUnit.MONTHS.between(enderecoFiltro.dataInicial(), enderecoFiltro.dataFinal()) > 6) {
-        throw new FiltroInvalidoException(
-            "O intervalo entre as datas não pode ser superior a seis meses.");
-      }
+  private void validarPeriodoDeDatas(LocalDate dataInicial, LocalDate dataFinal) {
+    if (dataInicial.isAfter(dataFinal)) {
+      throw new FiltroInvalidoException("A data inicial não pode ser posterior à data final.");
+    }
+
+    if (ChronoUnit.MONTHS.between(dataInicial, dataFinal) > 6) {
+      throw new FiltroInvalidoException(
+          "O intervalo entre as datas não pode ser superior a seis meses.");
     }
   }
 
@@ -111,6 +116,13 @@ public class PersonService {
     if (nenhumFiltroPreenchido) {
       throw new FiltroInvalidoException(
           "É necessário fornecer ao menos um critério de busca: CPF, Nome ou RG.");
+    }
+
+    boolean possuiFiltroDeData =
+        pessoaFiltro.dataInicial() != null && pessoaFiltro.dataFinal() != null;
+
+    if (possuiFiltroDeData) {
+      validarPeriodoDeDatas(pessoaFiltro.dataInicial(), pessoaFiltro.dataFinal());
     }
   }
 }
