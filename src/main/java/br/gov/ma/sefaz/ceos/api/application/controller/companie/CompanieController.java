@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import br.gov.ma.sefaz.ceos.api.application.controller.companie.dto.request.CompanieFilter;
+import br.gov.ma.sefaz.ceos.api.application.controller.companie.dto.request.CompanieRequest;
 import br.gov.ma.sefaz.ceos.api.application.controller.companie.dto.response.CompanieResponse;
 import br.gov.ma.sefaz.ceos.api.application.controller.companie.mapper.CompanieMapper;
 import br.gov.ma.sefaz.ceos.api.domain.service.CompanieService;
@@ -24,10 +24,10 @@ public class CompanieController {
 	private final CompanieService companieService;
 
 	@GetMapping
-	public ResponseEntity<List<CompanieResponse>> searchCompanie(CompanieFilter filtros){
-	 	var companieDomain = companieMapper.toDomain(filtros);
+	public ResponseEntity<List<CompanieResponse>> searchCompanie(CompanieRequest companieRequest){
+	 	var companieFiltro = companieMapper.companieRequestToCompanieFiltro(companieRequest);
 	 
-	 	companieService.searchCompanieByNameCnpjOrStateRegistration(companieDomain);
+	 	companieService.searchCompanieByNameCnpjOrStateRegistration(companieFiltro);
 		return null;
 	}
 }

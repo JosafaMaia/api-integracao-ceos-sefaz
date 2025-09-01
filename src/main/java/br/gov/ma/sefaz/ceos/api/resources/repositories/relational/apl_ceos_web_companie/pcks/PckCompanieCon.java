@@ -16,7 +16,7 @@ import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_c
 public class PckCompanieCon extends StoredProcedure {
 
 	public PckCompanieCon(final JdbcTemplate jdbcTemplate) {
-        super(jdbcTemplate, "pck_companie_con.executa");
+        super(jdbcTemplate, "pck_emrpresa_con.executa");
         declareParameter(new SqlParameter("p_nome", Types.VARCHAR));
         declareParameter(new SqlParameter("p_cnpj", Types.VARCHAR));
         declareParameter(new SqlParameter("p_state_registration", Types.VARCHAR));
