@@ -39,7 +39,7 @@ public class PersonRepository {
       retorno.setVeiculos((List<ResultSetVehicle>) hashMap.get("p_lista_veiculos"));
       retorno.setOrigens((List<ResultSetOrigin>) hashMap.get("p_lista_origens"));
       retorno.setContatos((List<ResultSetContact>) hashMap.get("p_lista_contatos"));
-
+      
       List<ResultSetPersonIntegrated> personList =
           (List<ResultSetPersonIntegrated>) hashMap.get("p_lista_retorno");
       if (personList != null && !personList.isEmpty()) {
