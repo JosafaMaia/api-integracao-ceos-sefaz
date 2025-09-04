@@ -7,7 +7,7 @@ import java.util.List;
  * DTO que representa a resposta da API para uma consulta de pessoa. A estrutura desta classe define
  * o formato do JSON de saída.
  */
-public record PersonResponse(
+public record PessoaResponse(
     String name,
     String cpf,
     String municipality,

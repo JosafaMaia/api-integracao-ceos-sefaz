@@ -6,7 +6,7 @@ import br.gov.ma.sefaz.ceos.api.application.dto.response.EnderecoResponse;
 import br.gov.ma.sefaz.ceos.api.application.dto.response.VeiculoResponse;
 import java.util.List;
 
-public record PersonIntegratedResponse(
+public record PessoaIntegradaResponse(
     List<EnderecoResponse> addresses,
     List<VeiculoResponse> vehicles,
     List<ContatoResponse> contacts,

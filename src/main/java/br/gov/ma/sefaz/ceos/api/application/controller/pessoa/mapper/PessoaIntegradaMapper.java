@@ -1,6 +1,6 @@
 package br.gov.ma.sefaz.ceos.api.application.controller.pessoa.mapper;
 
-import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.dto.response.PersonIntegratedResponse;
+import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.dto.response.PessoaIntegradaResponse;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Origem;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
 import java.util.List;
@@ -9,7 +9,7 @@ import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 
 @Mapper(componentModel = "spring")
-public interface PersonIntegratedMapper {
+public interface PessoaIntegradaMapper {
   @Mapping(source = "enderecos", target = "addresses")
   @Mapping(source = "veiculos", target = "vehicles")
   @Mapping(source = "contatos", target = "contacts")
@@ -19,7 +19,7 @@ public interface PersonIntegratedMapper {
       source = "origens",
       target = "originDescription",
       qualifiedByName = "getDescricaoDaPrimeiraOrigem")
-  PersonIntegratedResponse toResponse(Pessoa pessoa);
+  PessoaIntegradaResponse toResponse(Pessoa pessoa);
 
   @Named("getNomeDaPrimeiraOrigem")
   default String getNomeDaPrimeiraOrigem(List<Origem> origens) {

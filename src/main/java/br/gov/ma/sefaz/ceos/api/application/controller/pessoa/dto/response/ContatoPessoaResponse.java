@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.List;
 
 /** DTO para representar a resposta da API com os dados de contatos de uma pessoa. */
-public record ContactPersonResponse(
+public record ContatoPessoaResponse(
     String name,
     String cpf,
     String municipality,
