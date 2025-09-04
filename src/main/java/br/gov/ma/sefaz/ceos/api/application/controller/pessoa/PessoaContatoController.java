@@ -1,7 +1,7 @@
 package br.gov.ma.sefaz.ceos.api.application.controller.pessoa;
 
-import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.dto.response.ContactPersonResponse;
-import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.mapper.ContactPersonMapper;
+import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.dto.response.ContatoPessoaResponse;
+import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.mapper.ContatoPessoaMapper;
 import br.gov.ma.sefaz.ceos.api.application.dto.response.ErrorResponse;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
 import br.gov.ma.sefaz.ceos.api.domain.service.PessoaService;
@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class PessoaContatoController {
 
   private final PessoaService pessoaService;
-  private final ContactPersonMapper contactPersonMapper;
+  private final ContatoPessoaMapper contatoPessoaMapper;
 
   @GetMapping
   @Operation(
@@ -43,7 +43,7 @@ public class PessoaContatoController {
             content =
                 @Content(
                     mediaType = "application/json",
-                    schema = @Schema(implementation = ContactPersonResponse.class))),
+                    schema = @Schema(implementation = ContatoPessoaResponse.class))),
         @ApiResponse(
             responseCode = "400",
             description =
@@ -75,13 +75,13 @@ public class PessoaContatoController {
                     mediaType = "application/json",
                     schema = @Schema(implementation = ErrorResponse.class)))
       })
-  public ResponseEntity<List<ContactPersonResponse>> findPersonContacts(
+  public ResponseEntity<List<ContatoPessoaResponse>> findPersonContacts(
       @RequestParam(required = true) String contact) {
 
     List<Pessoa> foundPessoas = pessoaService.buscarPessoasPorContato(contact);
 
-    List<ContactPersonResponse> response =
-        foundPessoas.stream().map(contactPersonMapper::toResponse).collect(Collectors.toList());
+    List<ContatoPessoaResponse> response =
+        foundPessoas.stream().map(contatoPessoaMapper::toResponse).collect(Collectors.toList());
 
     return ResponseEntity.ok(response);
   }

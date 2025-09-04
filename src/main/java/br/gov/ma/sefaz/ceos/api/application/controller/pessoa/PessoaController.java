@@ -1,10 +1,10 @@
 package br.gov.ma.sefaz.ceos.api.application.controller.pessoa;
 
 import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.dto.request.PessoaRequest;
-import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.dto.response.PersonIntegratedResponse;
-import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.dto.response.PersonResponse;
-import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.mapper.PersonIntegratedMapper;
-import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.mapper.PersonMapper;
+import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.dto.response.PessoaIntegradaResponse;
+import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.dto.response.PessoaResponse;
+import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.mapper.PessoaIntegradaMapper;
+import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.mapper.PessoaMapper;
 import br.gov.ma.sefaz.ceos.api.application.dto.response.ErrorResponse;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
 import br.gov.ma.sefaz.ceos.api.domain.service.PessoaService;
@@ -30,8 +30,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class PessoaController {
 
   private final PessoaService pessoaService;
-  private final PersonMapper personMapper;
-  private final PersonIntegratedMapper personIntegratedMapper;
+  private final PessoaMapper pessoaMapper;
+  private final PessoaIntegradaMapper pessoaIntegradaMapper;
 
   @GetMapping
   @Operation(
@@ -47,7 +47,7 @@ public class PessoaController {
             content =
                 @Content(
                     mediaType = "application/json",
-                    schema = @Schema(implementation = PersonResponse.class))),
+                    schema = @Schema(implementation = PessoaResponse.class))),
         @ApiResponse(
             responseCode = "400",
             description =
@@ -78,15 +78,15 @@ public class PessoaController {
                     mediaType = "application/json",
                     schema = @Schema(implementation = ErrorResponse.class)))
       })
-  public ResponseEntity<List<PersonResponse>> buscarPessoasPorCnpjOuNomeOuRg(
+  public ResponseEntity<List<PessoaResponse>> buscarPessoasPorCnpjOuNomeOuRg(
       PessoaRequest pessoaRequest) {
 
-    var pessoaFiltro = personMapper.pessoaRequestToPessoaFiltro(pessoaRequest);
+    var pessoaFiltro = pessoaMapper.pessoaRequestToPessoaFiltro(pessoaRequest);
 
     List<Pessoa> foundPessoas = pessoaService.buscarPessoasPorCpfOuRgOuNome(pessoaFiltro);
 
-    List<PersonResponse> response =
-        foundPessoas.stream().map(personMapper::toResponse).collect(Collectors.toList());
+    List<PessoaResponse> response =
+        foundPessoas.stream().map(pessoaMapper::toResponse).collect(Collectors.toList());
 
     return ResponseEntity.ok(response);
   }
@@ -105,7 +105,7 @@ public class PessoaController {
             content =
                 @Content(
                     mediaType = "application/json",
-                    schema = @Schema(implementation = PersonIntegratedResponse.class))),
+                    schema = @Schema(implementation = PessoaIntegradaResponse.class))),
         @ApiResponse(
             responseCode = "400",
             description =
@@ -136,12 +136,12 @@ public class PessoaController {
                     mediaType = "application/json",
                     schema = @Schema(implementation = ErrorResponse.class)))
       })
-  public ResponseEntity<PersonIntegratedResponse> buscarPessoasPorCPF(
+  public ResponseEntity<PessoaIntegradaResponse> buscarPessoasPorCPF(
       @PathVariable String person_document) {
 
     var pessoa = pessoaService.buscarPessoasPorCPF(person_document);
 
-    PersonIntegratedResponse response = personIntegratedMapper.toResponse(pessoa);
+    PessoaIntegradaResponse response = pessoaIntegradaMapper.toResponse(pessoa);
 
     return ResponseEntity.ok(response);
   }
