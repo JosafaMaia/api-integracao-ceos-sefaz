@@ -6,11 +6,11 @@ import lombok.Setter;
 @Getter
 @Setter
 public class ResultSetPckCompanieConOutput {
-	private String name;
-	private String cnpj;
-    private String municipality;
-    private String uf;
-    private String fantasyName;
-    private String startDate;
-    private String origin;
+  private String nome;
+  private String cnpj;
+  private String municipio;
+  private String uf;
+  private String nomeFantasia;
+  private String dataCadastro;
+  private String origem;
 }
