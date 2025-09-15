@@ -20,25 +20,22 @@ public class EmpresaGatewayImpl implements EmpresaGateway {
   private final EmpresaPersistenceMapper empresaPersistenceMapper;
 
   @Override
-  public List<Empresa> searchCompanieByNameCnpjOrStateRegistration(EmpresaFiltro empresaFiltro) {
-    var pckCompanieConInput =
-        empresaPersistenceMapper.companieFiltroToPckCompanieConInput(empresaFiltro);
+  public List<Empresa> buscarEmpresaPorNomeOuCnpjOuRegistroEstadual(EmpresaFiltro empresaFiltro) {
 
-    var companies =
-        empresaRepository.searchCompanieByNameCnpjOrStateRegistration(pckCompanieConInput);
+    var pckCompanieConInput = empresaPersistenceMapper.toPckCompanieConInput(empresaFiltro);
 
-    return Optional.ofNullable(companies).orElseGet(Collections::emptyList).stream()
+    var results =
+        empresaRepository.buscarEmpresaPorNomeOuCnpjOuRegistroEstadual(pckCompanieConInput);
+
+    return Optional.ofNullable(results).orElseGet(Collections::emptyList).stream()
         .map(
             result -> {
-              var dadosEmpresa =
+              var dadoEmpresarial =
                   empresaPersistenceMapper.resultSetPckCompanieConOutputToCompanie(result);
-              //  var origem = personPersistenceMapper.resultSetPckPersonContactConToOrigem(result);
+              var origem = empresaPersistenceMapper.toOrigem(result);
               return Empresa.builder()
-                  .name(dadosEmpresa.name())
-                  .cnpj(dadosEmpresa.cnpj())
-                  .stateRegistration(dadosEmpresa.stateRegistration())
-                  .nomeFantasia(dadosEmpresa.nomeFantasia())
-                  .dataInicio(dadosEmpresa.dataInicio())
+                  .dadoEmpresarial(dadoEmpresarial)
+                  .origens(Collections.singletonList(origem))
                   .build();
             })
         .collect(Collectors.toList());

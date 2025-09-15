@@ -1,7 +1,7 @@
 package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie;
 
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.PckCompanieCon;
-import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.PckCompanieConInput;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.PckEmpresaCon;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.dtos.PckCompanieConInput;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.dtos.ResultSetPckCompanieConOutput;
 import java.util.Collections;
 import java.util.List;
@@ -15,10 +15,10 @@ public class EmpresaRepository {
 
   private final JdbcTemplate jdbcTemplate;
 
-  public List<ResultSetPckCompanieConOutput> searchCompanieByNameCnpjOrStateRegistration(
+  public List<ResultSetPckCompanieConOutput> buscarEmpresaPorNomeOuCnpjOuRegistroEstadual(
       PckCompanieConInput input) {
-    var pckCompanieCon = new PckCompanieCon(jdbcTemplate);
-    var hashMap = pckCompanieCon.executa(input);
+    var pckEmpresaCon = new PckEmpresaCon(jdbcTemplate);
+    var hashMap = pckEmpresaCon.executa(input);
     if (hashMap.containsKey("p_lista_retorno")) {
       return (List<ResultSetPckCompanieConOutput>) hashMap.get("p_lista_retorno");
     }

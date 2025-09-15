@@ -1,4 +1,11 @@
 package br.gov.ma.sefaz.ceos.api.domain.entities;
 
+import java.time.LocalDate;
+
 public record EmpresaFiltro(
-    Integer pagina, String dataInicial, String dataFinal, String cpf, String rg, String nome) {}
+    String nome,
+    String cnpj,
+    String registroEstadual,
+    LocalDate dataInicial,
+    LocalDate dataFinal,
+    int pagina) {}

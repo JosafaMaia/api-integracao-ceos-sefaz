@@ -6,5 +6,5 @@ import java.util.List;
 
 public interface EmpresaGateway {
 
-  List<Empresa> searchCompanieByNameCnpjOrStateRegistration(EmpresaFiltro companie);
+  List<Empresa> buscarEmpresaPorNomeOuCnpjOuRegistroEstadual(EmpresaFiltro empresaFiltro);
 }

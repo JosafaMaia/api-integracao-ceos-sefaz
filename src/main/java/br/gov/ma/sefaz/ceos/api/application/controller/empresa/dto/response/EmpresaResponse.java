@@ -9,7 +9,6 @@ public record EmpresaResponse(
     String cnpj,
     String municipality,
     String uf,
-    String fantasy_name,
-    LocalDate start_date,
-    String state_registration,
+    @JsonProperty("fantasy_name") String fantasyName,
+    @JsonProperty("start_date") LocalDate startDate,
     @JsonProperty("origin") List<String> origins) {}

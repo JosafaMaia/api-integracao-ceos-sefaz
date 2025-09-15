@@ -6,6 +6,6 @@ public record EmpresaRequest(
     String name,
     String cnpj,
     String state_registration,
-    LocalDate startDate,
-    LocalDate endDate,
+    LocalDate start_date,
+    LocalDate end_date,
     int page) {}

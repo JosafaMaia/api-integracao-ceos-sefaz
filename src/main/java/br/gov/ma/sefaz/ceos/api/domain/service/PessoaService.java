@@ -1,17 +1,13 @@
 package br.gov.ma.sefaz.ceos.api.domain.service;
 
 import br.gov.ma.sefaz.ceos.api.domain.entities.EnderecoFiltro;
-import br.gov.ma.sefaz.ceos.api.domain.entities.Origem;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
 import br.gov.ma.sefaz.ceos.api.domain.entities.PessoaFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.PessoaNaoEncontradaException;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PessoaGateway;
-import java.time.LocalDate;
-import java.time.temporal.ChronoUnit;
-import java.util.Comparator;
+import br.gov.ma.sefaz.ceos.api.domain.validation.ValidadorDeDatas;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,6 +19,7 @@ import org.springframework.util.StringUtils;
 public class PessoaService {
 
   private final PessoaGateway pessoaGateway;
+  private final ConsolidacaoService consolidacaoService;
 
   public List<Pessoa> buscarPessoasPorCpfOuRgOuNome(PessoaFiltro pessoaFiltro) {
     validarFiltroPessoa(pessoaFiltro);
@@ -30,7 +27,7 @@ public class PessoaService {
     return CollectionUtils.isEmpty(foundPessoas)
         ? java.util.Collections.emptyList()
         : (StringUtils.hasText(pessoaFiltro.cpf()) || StringUtils.hasText(pessoaFiltro.rg()))
-            ? List.of(aggregatePersonData(foundPessoas))
+            ? List.of(consolidarDadosPessoais(foundPessoas))
             : foundPessoas;
   }
 
@@ -50,27 +47,19 @@ public class PessoaService {
     return pessoaGateway.buscarPessoasPorEndereco(enderecoFiltro);
   }
 
-  private Pessoa aggregatePersonData(List<Pessoa> pessoas) {
-
-    var dadosPrincipais =
-        pessoas.stream()
-            .filter(
-                pessoa ->
-                    pessoa.origens().stream().anyMatch(item -> !item.origem().contains("IPVA")))
-            .findFirst()
-            .orElse(pessoas.get(0));
-
-    List<Origem> origensUnificadas =
-        pessoas.stream()
-            .flatMap(pessoa -> pessoa.origens().stream())
-            .distinct()
-            .sorted(Comparator.comparing(Origem::origem))
-            .collect(Collectors.toList());
-
-    return Pessoa.builder()
-        .dadoPessoal(dadosPrincipais.dadoPessoal())
-        .origens(origensUnificadas)
-        .build();
+  private Pessoa consolidarDadosPessoais(List<Pessoa> pessoas) {
+    return consolidacaoService.consolidar(
+        pessoas,
+        Pessoa::origens,
+        (pessoaPrincipal, origensUnificadas) ->
+            Pessoa.builder()
+                .dadoPessoal(pessoaPrincipal.dadoPessoal())
+                .enderecos(pessoaPrincipal.enderecos())
+                .veiculos(pessoaPrincipal.veiculos())
+                .contatos(pessoaPrincipal.contatos())
+                .endereco(pessoaPrincipal.endereco())
+                .origens(origensUnificadas)
+                .build());
   }
 
   private void validarFiltroEndereco(EnderecoFiltro enderecoFiltro) {
@@ -89,22 +78,12 @@ public class PessoaService {
 
     if (!possuiFiltroDeEndereco && !possuiFiltroDeData) {
       throw new FiltroInvalidoException(
-          "É necessário fornecer ao menos um filtro de endereço (street, number, district, municipality, uf, zip_code) OU um par de datas (start_date/end_date).");
+          "É necessário fornecer ao menos um filtro de endereço (logradouro, numero, bairro, municipio, uf, cep) OU um par de datas (dataInicial/dataFinal).");
     }
 
     if (possuiFiltroDeData) {
-      validarPeriodoDeDatas(enderecoFiltro.dataInicial(), enderecoFiltro.dataFinal());
-    }
-  }
-
-  private void validarPeriodoDeDatas(LocalDate dataInicial, LocalDate dataFinal) {
-    if (dataInicial.isAfter(dataFinal)) {
-      throw new FiltroInvalidoException("A data inicial não pode ser posterior à data final.");
-    }
-
-    if (ChronoUnit.MONTHS.between(dataInicial, dataFinal) > 6) {
-      throw new FiltroInvalidoException(
-          "O intervalo entre as datas não pode ser superior a seis meses.");
+      ValidadorDeDatas.validarPeriodoDeDatas(
+          enderecoFiltro.dataInicial(), enderecoFiltro.dataFinal());
     }
   }
 
@@ -122,7 +101,7 @@ public class PessoaService {
         pessoaFiltro.dataInicial() != null && pessoaFiltro.dataFinal() != null;
 
     if (possuiFiltroDeData) {
-      validarPeriodoDeDatas(pessoaFiltro.dataInicial(), pessoaFiltro.dataFinal());
+      ValidadorDeDatas.validarPeriodoDeDatas(pessoaFiltro.dataInicial(), pessoaFiltro.dataFinal());
     }
   }
 }
