@@ -2,6 +2,7 @@ package br.gov.ma.sefaz.ceos.api.domain.service;
 
 import br.gov.ma.sefaz.ceos.api.domain.entities.Empresa;
 import br.gov.ma.sefaz.ceos.api.domain.entities.EmpresaFiltro;
+import br.gov.ma.sefaz.ceos.api.domain.exceptions.EmpresaNaoEncontradaException;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.EmpresaGateway;
 import br.gov.ma.sefaz.ceos.api.domain.validation.ValidadorDeDatas;
@@ -62,5 +63,12 @@ public class EmpresaService {
                 .dadoEmpresarial(empresaPrincipal.dadoEmpresarial())
                 .origens(origensUnificadas)
                 .build());
+  }
+
+  public Empresa buscarEmpresaPorCNPJ(String cnpj) {
+    return empresaGateway
+        .buscarEmpresaPorCNPJ(cnpj)
+        .orElseThrow(
+            () -> new EmpresaNaoEncontradaException("Empresa não encontrada para o CNPJ: " + cnpj));
   }
 }
