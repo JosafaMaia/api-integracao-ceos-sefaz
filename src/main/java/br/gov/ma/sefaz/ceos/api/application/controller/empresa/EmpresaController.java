@@ -6,6 +6,7 @@ import br.gov.ma.sefaz.ceos.api.application.controller.empresa.dto.response.Empr
 import br.gov.ma.sefaz.ceos.api.application.controller.empresa.mapper.EmpresaIntegradaMapper;
 import br.gov.ma.sefaz.ceos.api.application.controller.empresa.mapper.EmpresaMapper;
 import br.gov.ma.sefaz.ceos.api.application.dto.response.ErrorResponse;
+import br.gov.ma.sefaz.ceos.api.domain.entities.EmpresaFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.service.EmpresaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -132,7 +133,8 @@ public class EmpresaController {
   public ResponseEntity<EmpresaIntegradaResponse> buscarEmpresaPorCNPJ(
       @PathVariable String company_document) {
 
-    var empresa = empresaService.buscarEmpresaPorCNPJ(company_document);
+    var empresaFiltro = EmpresaFiltro.builder().cnpj(company_document).build();
+    var empresa = empresaService.buscarEmpresaPorCNPJ(empresaFiltro);
 
     EmpresaIntegradaResponse response = empresaIntegradaMapper.toResponse(empresa);
 

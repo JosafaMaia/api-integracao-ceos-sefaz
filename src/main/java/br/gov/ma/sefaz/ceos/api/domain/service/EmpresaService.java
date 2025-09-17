@@ -65,10 +65,13 @@ public class EmpresaService {
                 .build());
   }
 
-  public Empresa buscarEmpresaPorCNPJ(String cnpj) {
+  public Empresa buscarEmpresaPorCNPJ(EmpresaFiltro empresaFiltro) {
+    validarFiltroEmpresa(empresaFiltro);
     return empresaGateway
-        .buscarEmpresaPorCNPJ(cnpj)
+        .buscarEmpresaPorCNPJ(empresaFiltro.cnpj())
         .orElseThrow(
-            () -> new EmpresaNaoEncontradaException("Empresa não encontrada para o CNPJ: " + cnpj));
+            () ->
+                new EmpresaNaoEncontradaException(
+                    "Empresa não encontrada para o CNPJ: " + empresaFiltro.cnpj()));
   }
 }
