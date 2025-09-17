@@ -4,17 +4,20 @@ import br.gov.ma.sefaz.ceos.api.resources.dto.ResultSetAddress;
 import br.gov.ma.sefaz.ceos.api.resources.dto.ResultSetContact;
 import br.gov.ma.sefaz.ceos.api.resources.dto.ResultSetOrigin;
 import br.gov.ma.sefaz.ceos.api.resources.dto.ResultSetVehicle;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.PckCompanyContactCon;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.PckEmpresaCon;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.PckEmpresaDet;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.dtos.*;
 import java.util.Collections;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
+@Slf4j
 public class EmpresaRepository {
 
   private final JdbcTemplate jdbcTemplate;
@@ -29,7 +32,6 @@ public class EmpresaRepository {
     return Collections.emptyList();
   }
 
-  @SuppressWarnings("unchecked")
   public ResultSetPckEmpresaDet buscarEmpresaPorCNPJ(PckEmpresaDetInput input) {
     var pckEmpresaDet = new PckEmpresaDet(jdbcTemplate);
     var hashMap = pckEmpresaDet.executa(input);
@@ -56,5 +58,15 @@ public class EmpresaRepository {
             (List<ResultSetContact>)
                 hashMap.getOrDefault("p_lista_contatos", Collections.emptyList()))
         .build();
+  }
+
+  public List<ResultSetPckCompanyContactCon> buscarEmpresasPorContato(
+      PckCompanyContactConInput input) {
+    var pckCompanyContactCon = new PckCompanyContactCon(jdbcTemplate);
+    var hashMap = pckCompanyContactCon.executa(input);
+    if (hashMap.containsKey("p_lista_retorno")) {
+      return (List<ResultSetPckCompanyContactCon>) hashMap.get("p_lista_retorno");
+    }
+    return Collections.emptyList();
   }
 }

@@ -1,6 +1,7 @@
 package br.gov.ma.sefaz.ceos.api.application.controller.pessoa.mapper;
 
 import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.dto.response.ContatoPessoaResponse;
+import br.gov.ma.sefaz.ceos.api.domain.ContatoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Contato;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Origem;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
@@ -45,4 +46,6 @@ public interface ContatoPessoaMapper {
     }
     return contatos.get(0).telefone();
   }
+
+  ContatoFiltro toContatoFiltro(String contato, Integer pagina);
 }

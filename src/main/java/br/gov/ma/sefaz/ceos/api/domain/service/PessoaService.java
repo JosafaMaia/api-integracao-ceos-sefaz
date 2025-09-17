@@ -1,12 +1,13 @@
 package br.gov.ma.sefaz.ceos.api.domain.service;
 
+import br.gov.ma.sefaz.ceos.api.domain.ContatoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.EnderecoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
 import br.gov.ma.sefaz.ceos.api.domain.entities.PessoaFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.PessoaNaoEncontradaException;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.PessoaGateway;
-import br.gov.ma.sefaz.ceos.api.domain.validation.ValidadorDeDatas;
+import br.gov.ma.sefaz.ceos.api.domain.validation.FiltroValidator;
 import java.util.List;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
@@ -32,15 +33,21 @@ public class PessoaService {
   }
 
   public Pessoa buscarPessoasPorCPF(PessoaFiltro pessoaFiltro) {
-      validarFiltroPessoa(pessoaFiltro);
+    validarFiltroPessoa(pessoaFiltro);
     return pessoaGateway
         .buscarPessoasPorCPF(pessoaFiltro.cpf())
         .orElseThrow(
-            () -> new PessoaNaoEncontradaException("Pessoa não encontrada para o CPF: " + pessoaFiltro.cpf()));
+            () ->
+                new PessoaNaoEncontradaException(
+                    "Pessoa não encontrada para o CPF: " + pessoaFiltro.cpf()));
   }
 
-  public List<Pessoa> buscarPessoasPorContato(String contato) {
-    return pessoaGateway.buscarPessoasPorContato(contato);
+  public List<Pessoa> buscarPessoasPorContato(ContatoFiltro contatoFiltro) {
+    if (!StringUtils.hasText(contatoFiltro.contato()) || contatoFiltro.pagina() == null) {
+      throw new FiltroInvalidoException(
+          "É necessário fornecer os seguintes parâmetros: contato e pagina.");
+    }
+    return pessoaGateway.buscarPessoasPorContato(contatoFiltro);
   }
 
   public List<Pessoa> buscarPessoasPorEndereco(EnderecoFiltro enderecoFiltro) {
@@ -83,7 +90,7 @@ public class PessoaService {
     }
 
     if (possuiFiltroDeData) {
-      ValidadorDeDatas.validarPeriodoDeDatas(
+      FiltroValidator.validarPeriodoDeDatas(
           enderecoFiltro.dataInicial(), enderecoFiltro.dataFinal());
     }
   }
@@ -102,7 +109,7 @@ public class PessoaService {
         pessoaFiltro.dataInicial() != null && pessoaFiltro.dataFinal() != null;
 
     if (possuiFiltroDeData) {
-      ValidadorDeDatas.validarPeriodoDeDatas(pessoaFiltro.dataInicial(), pessoaFiltro.dataFinal());
+      FiltroValidator.validarPeriodoDeDatas(pessoaFiltro.dataInicial(), pessoaFiltro.dataFinal());
     }
   }
 }

@@ -1,13 +1,12 @@
 package br.gov.ma.sefaz.ceos.api.domain.service;
 
+import br.gov.ma.sefaz.ceos.api.domain.ContatoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Empresa;
 import br.gov.ma.sefaz.ceos.api.domain.entities.EmpresaFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.EmpresaNaoEncontradaException;
-import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.EmpresaGateway;
-import br.gov.ma.sefaz.ceos.api.domain.validation.ValidadorDeDatas;
+import br.gov.ma.sefaz.ceos.api.domain.validation.FiltroValidator;
 import java.util.List;
-import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.CollectionUtils;
@@ -36,22 +35,14 @@ public class EmpresaService {
   }
 
   private void validarFiltroEmpresa(EmpresaFiltro empresaFiltro) {
-    boolean nenhumFiltroPreenchido =
-        Stream.of(empresaFiltro.cnpj(), empresaFiltro.nome(), empresaFiltro.registroEstadual())
-            .noneMatch(StringUtils::hasText);
+    FiltroValidator.exigirAoMenosUmCampoTexto(
+        "É necessário fornecer ao menos um critério de busca: CNPJ, Nome ou Registro Estadual.",
+        empresaFiltro.cnpj(),
+        empresaFiltro.nome(),
+        empresaFiltro.registroEstadual());
 
-    if (nenhumFiltroPreenchido) {
-      throw new FiltroInvalidoException(
-          "É necessário fornecer ao menos um critério de busca: CNPJ, Nome ou Registro Estadual.");
-    }
-
-    boolean possuiFiltroDeData =
-        empresaFiltro.dataInicial() != null && empresaFiltro.dataFinal() != null;
-
-    if (possuiFiltroDeData) {
-      ValidadorDeDatas.validarPeriodoDeDatas(
-          empresaFiltro.dataInicial(), empresaFiltro.dataFinal());
-    }
+    FiltroValidator.validarPeriodoDatasSeInformado(
+        empresaFiltro.dataInicial(), empresaFiltro.dataFinal());
   }
 
   private Empresa consolidarDadosEmpresariais(List<Empresa> empresas) {
@@ -73,5 +64,11 @@ public class EmpresaService {
             () ->
                 new EmpresaNaoEncontradaException(
                     "Empresa não encontrada para o CNPJ: " + empresaFiltro.cnpj()));
+  }
+
+  public List<Empresa> buscarEmpresasPorContato(ContatoFiltro contatoFiltro) {
+
+    FiltroValidator.validarContatoFiltro(contatoFiltro);
+    return empresaGateway.buscarEmpresasPorContato(contatoFiltro);
   }
 }

@@ -5,4 +5,4 @@ import lombok.Builder;
 
 @Builder
 public record PessoaRequest(
-    LocalDate startDate, LocalDate endDate, String cpf, String name, String rg, Integer page) {}
+    LocalDate start_date, LocalDate end_date, String cpf, String name, String rg, Integer page) {}
