@@ -16,6 +16,7 @@ public class PckPersonContactCon extends StoredProcedure {
   public PckPersonContactCon(final JdbcTemplate jdbcTemplate) {
     super(jdbcTemplate, "Pck_contacts_persons_con.executa");
     declareParameter(new SqlParameter("p_contato", Types.VARCHAR));
+    declareParameter(new SqlParameter("p_pagina", Types.NUMERIC));
     declareParameter(
         new SqlOutParameter(
             "p_lista_retorno",
@@ -30,7 +31,8 @@ public class PckPersonContactCon extends StoredProcedure {
 
     HashMap<String, Object> input = new HashMap<>();
 
-    input.put("p_contato", pckPersonContactConInput.getContato());
+    input.put("p_contato", pckPersonContactConInput.contato());
+    input.put("p_pagina", pckPersonContactConInput.pagina());
     return execute(input);
   }
 }

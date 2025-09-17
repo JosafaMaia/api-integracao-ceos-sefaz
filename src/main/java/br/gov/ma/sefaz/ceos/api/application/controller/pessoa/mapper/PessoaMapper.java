@@ -15,8 +15,8 @@ import org.mapstruct.Named;
 @Mapper(componentModel = "spring")
 public interface PessoaMapper {
 
-  @Mapping(source = "startDate", target = "dataInicial")
-  @Mapping(source = "endDate", target = "dataFinal")
+  @Mapping(source = "start_date", target = "dataInicial")
+  @Mapping(source = "end_date", target = "dataFinal")
   @Mapping(source = "name", target = "nome")
   @Mapping(source = "page", target = "pagina")
   PessoaFiltro pessoaRequestToPessoaFiltro(PessoaRequest pessoaRequest);

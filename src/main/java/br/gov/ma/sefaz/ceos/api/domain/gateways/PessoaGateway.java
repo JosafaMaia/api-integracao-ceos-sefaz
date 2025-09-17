@@ -1,5 +1,6 @@
 package br.gov.ma.sefaz.ceos.api.domain.gateways;
 
+import br.gov.ma.sefaz.ceos.api.domain.ContatoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.EnderecoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
 import br.gov.ma.sefaz.ceos.api.domain.entities.PessoaFiltro;
@@ -11,7 +12,7 @@ public interface PessoaGateway {
 
   Optional<Pessoa> buscarPessoasPorCPF(String cpf);
 
-  List<Pessoa> buscarPessoasPorContato(String contato);
+  List<Pessoa> buscarPessoasPorContato(ContatoFiltro contato);
 
   List<Pessoa> buscarPessoasPorEndereco(EnderecoFiltro enderecoFiltro);
 }

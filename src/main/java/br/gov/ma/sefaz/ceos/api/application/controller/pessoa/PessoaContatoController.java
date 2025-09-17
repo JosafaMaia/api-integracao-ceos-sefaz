@@ -31,9 +31,9 @@ public class PessoaContatoController {
 
   @GetMapping
   @Operation(
-      summary = "Busca as pessoas de um endereço",
+      summary = "Busca as pessoas de um contato",
       description =
-          "Retorna uma lista com todas as pessoas de um endereço. "
+          "Retorna uma lista com todas as pessoas de um contato. "
               + "Este endpoint requer 'contact'.")
   @ApiResponses(
       value = {
@@ -76,9 +76,10 @@ public class PessoaContatoController {
                     schema = @Schema(implementation = ErrorResponse.class)))
       })
   public ResponseEntity<List<ContatoPessoaResponse>> findPersonContacts(
-      @RequestParam(required = true) String contact) {
+      @RequestParam() Integer page, @RequestParam() String contact) {
 
-    List<Pessoa> foundPessoas = pessoaService.buscarPessoasPorContato(contact);
+    var contatoFiltro = contatoPessoaMapper.toContatoFiltro(contact, page);
+    List<Pessoa> foundPessoas = pessoaService.buscarPessoasPorContato(contatoFiltro);
 
     List<ContatoPessoaResponse> response =
         foundPessoas.stream().map(contatoPessoaMapper::toResponse).collect(Collectors.toList());

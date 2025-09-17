@@ -1,5 +1,6 @@
 package br.gov.ma.sefaz.ceos.api.resources.gateways;
 
+import br.gov.ma.sefaz.ceos.api.domain.ContatoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.EnderecoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
 import br.gov.ma.sefaz.ceos.api.domain.entities.PessoaFiltro;
@@ -60,9 +61,13 @@ public class PessoaGatewayImpl implements PessoaGateway {
   }
 
   @Override
-  public List<Pessoa> buscarPessoasPorContato(String contato) {
+  public List<Pessoa> buscarPessoasPorContato(ContatoFiltro contatoFiltro) {
 
-    var pckPersonContactConInput = PckPersonContactConInput.builder().contato(contato).build();
+    var pckPersonContactConInput =
+        PckPersonContactConInput.builder()
+            .contato(contatoFiltro.contato())
+            .pagina(contatoFiltro.pagina())
+            .build();
 
     var results = pessoaRepository.buscarPessoasPorContato(pckPersonContactConInput);
 
