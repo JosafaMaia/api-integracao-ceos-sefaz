@@ -7,6 +7,7 @@ import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.mapper.PessoaInteg
 import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.mapper.PessoaMapper;
 import br.gov.ma.sefaz.ceos.api.application.dto.response.ErrorResponse;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
+import br.gov.ma.sefaz.ceos.api.domain.entities.PessoaFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.service.PessoaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -139,7 +140,8 @@ public class PessoaController {
   public ResponseEntity<PessoaIntegradaResponse> buscarPessoasPorCPF(
       @PathVariable String person_document) {
 
-    var pessoa = pessoaService.buscarPessoasPorCPF(person_document);
+    var pessoaFiltro = PessoaFiltro.builder().cpf(person_document).build();
+    var pessoa = pessoaService.buscarPessoasPorCPF(pessoaFiltro);
 
     PessoaIntegradaResponse response = pessoaIntegradaMapper.toResponse(pessoa);
 

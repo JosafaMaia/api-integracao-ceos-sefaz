@@ -31,11 +31,12 @@ public class PessoaService {
             : foundPessoas;
   }
 
-  public Pessoa buscarPessoasPorCPF(String cpf) {
+  public Pessoa buscarPessoasPorCPF(PessoaFiltro pessoaFiltro) {
+      validarFiltroPessoa(pessoaFiltro);
     return pessoaGateway
-        .buscarPessoasPorCPF(cpf)
+        .buscarPessoasPorCPF(pessoaFiltro.cpf())
         .orElseThrow(
-            () -> new PessoaNaoEncontradaException("Pessoa não encontrada para o CPF: " + cpf));
+            () -> new PessoaNaoEncontradaException("Pessoa não encontrada para o CPF: " + pessoaFiltro.cpf()));
   }
 
   public List<Pessoa> buscarPessoasPorContato(String contato) {

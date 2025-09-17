@@ -1,5 +1,9 @@
 package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person;
 
+import br.gov.ma.sefaz.ceos.api.resources.dto.ResultSetAddress;
+import br.gov.ma.sefaz.ceos.api.resources.dto.ResultSetContact;
+import br.gov.ma.sefaz.ceos.api.resources.dto.ResultSetOrigin;
+import br.gov.ma.sefaz.ceos.api.resources.dto.ResultSetVehicle;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckEnderecoPessoaCon;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckPersonCon;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.PckPersonContactCon;

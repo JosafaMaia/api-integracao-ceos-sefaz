@@ -1,7 +1,9 @@
 package br.gov.ma.sefaz.ceos.api.application.controller.empresa;
 
 import br.gov.ma.sefaz.ceos.api.application.controller.empresa.dto.request.EmpresaRequest;
+import br.gov.ma.sefaz.ceos.api.application.controller.empresa.dto.response.EmpresaIntegradaResponse;
 import br.gov.ma.sefaz.ceos.api.application.controller.empresa.dto.response.EmpresaResponse;
+import br.gov.ma.sefaz.ceos.api.application.controller.empresa.mapper.EmpresaIntegradaMapper;
 import br.gov.ma.sefaz.ceos.api.application.controller.empresa.mapper.EmpresaMapper;
 import br.gov.ma.sefaz.ceos.api.application.dto.response.ErrorResponse;
 import br.gov.ma.sefaz.ceos.api.domain.service.EmpresaService;
@@ -15,6 +17,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -26,6 +29,7 @@ public class EmpresaController {
 
   private final EmpresaMapper empresaMapper;
   private final EmpresaService empresaService;
+  private final EmpresaIntegradaMapper empresaIntegradaMapper;
 
   @GetMapping
   @Operation(
@@ -77,6 +81,61 @@ public class EmpresaController {
     var empresaFiltro = empresaMapper.toEmpresaFiltro(empresaRequest);
     var empresas = empresaService.buscarEmpresaPorNomeOuCnpjOuRegistroEstadual(empresaFiltro);
     var response = empresas.stream().map(empresaMapper::toResponse).toList();
+    return ResponseEntity.ok(response);
+  }
+
+  @GetMapping("/{company_document}")
+  @Operation(
+      summary = "Busca dados de uma empresa através do CNPJ",
+      description =
+          "Retorna lista de endereços e veículos, contatos, origem e dados da empresa a partir do CNPJ. "
+              + "Este endpoint requer 'cnpj'.")
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Dados empresariais.",
+            content =
+                @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = EmpresaIntegradaResponse.class))),
+        @ApiResponse(
+            responseCode = "400",
+            description =
+                "A requisição não pôde ser atendida, está sintaticamente incorreta ou viola o esquema.",
+            content =
+                @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(
+            responseCode = "401",
+            description = "A autenticação falhou devido a credenciais inválidas.",
+            content =
+                @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(
+            responseCode = "403",
+            description = "O usuário não tem permissão para acessar este recurso.",
+            content =
+                @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Ocorreu um erro interno no servidor.",
+            content =
+                @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ErrorResponse.class)))
+      })
+  public ResponseEntity<EmpresaIntegradaResponse> buscarEmpresaPorCNPJ(
+      @PathVariable String company_document) {
+
+    var empresa = empresaService.buscarEmpresaPorCNPJ(company_document);
+
+    EmpresaIntegradaResponse response = empresaIntegradaMapper.toResponse(empresa);
+
     return ResponseEntity.ok(response);
   }
 }

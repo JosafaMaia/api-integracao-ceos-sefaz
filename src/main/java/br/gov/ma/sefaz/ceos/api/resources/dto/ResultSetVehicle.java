@@ -1,4 +1,4 @@
-package br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_person.pcks.dtos;
+package br.gov.ma.sefaz.ceos.api.resources.dto;
 
 import lombok.Getter;
 import lombok.Setter;
