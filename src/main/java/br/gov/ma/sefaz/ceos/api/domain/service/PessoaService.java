@@ -51,7 +51,7 @@ public class PessoaService {
   }
 
   public List<Pessoa> buscarPessoasPorEndereco(EnderecoFiltro enderecoFiltro) {
-    validarFiltroEndereco(enderecoFiltro);
+    FiltroValidator.validarFiltroEndereco(enderecoFiltro);
     return pessoaGateway.buscarPessoasPorEndereco(enderecoFiltro);
   }
 
@@ -68,31 +68,6 @@ public class PessoaService {
                 .endereco(pessoaPrincipal.endereco())
                 .origens(origensUnificadas)
                 .build());
-  }
-
-  private void validarFiltroEndereco(EnderecoFiltro enderecoFiltro) {
-    boolean possuiFiltroDeEndereco =
-        Stream.of(
-                enderecoFiltro.logradouro(),
-                enderecoFiltro.numero(),
-                enderecoFiltro.bairro(),
-                enderecoFiltro.municipio(),
-                enderecoFiltro.uf(),
-                enderecoFiltro.cep())
-            .anyMatch(StringUtils::hasText);
-
-    boolean possuiFiltroDeData =
-        enderecoFiltro.dataInicial() != null && enderecoFiltro.dataFinal() != null;
-
-    if (!possuiFiltroDeEndereco && !possuiFiltroDeData) {
-      throw new FiltroInvalidoException(
-          "É necessário fornecer ao menos um filtro de endereço (logradouro, numero, bairro, municipio, uf, cep) OU um par de datas (dataInicial/dataFinal).");
-    }
-
-    if (possuiFiltroDeData) {
-      FiltroValidator.validarPeriodoDeDatas(
-          enderecoFiltro.dataInicial(), enderecoFiltro.dataFinal());
-    }
   }
 
   private void validarFiltroPessoa(PessoaFiltro pessoaFiltro) {

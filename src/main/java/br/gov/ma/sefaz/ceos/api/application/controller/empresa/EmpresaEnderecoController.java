@@ -1,11 +1,11 @@
-package br.gov.ma.sefaz.ceos.api.application.controller.pessoa;
+package br.gov.ma.sefaz.ceos.api.application.controller.empresa;
 
-import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.dto.response.EnderecoPessoaResponse;
-import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.mapper.EnderecoPessoaMapper;
+import br.gov.ma.sefaz.ceos.api.application.controller.empresa.dto.response.EnderecoEmpresaResponse;
+import br.gov.ma.sefaz.ceos.api.application.controller.empresa.mapper.EmpresaEnderecoMapper;
 import br.gov.ma.sefaz.ceos.api.application.dto.request.EnderecoRequest;
 import br.gov.ma.sefaz.ceos.api.application.dto.response.ErrorResponse;
-import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
-import br.gov.ma.sefaz.ceos.api.domain.service.PessoaService;
+import br.gov.ma.sefaz.ceos.api.domain.entities.Empresa;
+import br.gov.ma.sefaz.ceos.api.domain.service.EmpresaService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -15,32 +15,34 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/v1/addresses/persons")
+@RequestMapping("/v1/addresses/companies")
 @Tag(name = "Endereços", description = "Operações para o recurso de Endereço.")
-public class EnderecoController {
+public class EmpresaEnderecoController {
 
-  private final PessoaService pessoaService;
-  private final EnderecoPessoaMapper enderecoPessoaMapper;
+  private final EmpresaService empresaService;
+  private final EmpresaEnderecoMapper empresaEnderecoMapper;
 
   @GetMapping
   @Operation(
-      summary = "Busca contatos de pessoas",
+      summary = "Busca empresas por endereço",
       description =
-          "Retorna uma lista com todas as pessoas de um contato. "
+          "Retorna uma lista com todas as empresas de um endereço. "
               + "Este endpoint requer pelo menos um destes: street, number, district, municipality, uf, zip_code OU start_date/end_date")
   @ApiResponses(
       value = {
         @ApiResponse(
             responseCode = "200",
-            description = "Lista de pessoas com seus contatos.",
+            description = "Lista de empresas com seus endereços.",
             content =
                 @Content(
                     mediaType = "application/json",
-                    schema = @Schema(implementation = EnderecoPessoaResponse.class))),
+                    schema = @Schema(implementation = EnderecoEmpresaResponse.class))),
         @ApiResponse(
             responseCode = "400",
             description =
@@ -72,15 +74,15 @@ public class EnderecoController {
                     mediaType = "application/json",
                     schema = @Schema(implementation = ErrorResponse.class)))
       })
-  public ResponseEntity<List<EnderecoPessoaResponse>> buscarPessoasPorEndereco(
+  public ResponseEntity<List<EnderecoEmpresaResponse>> buscarEmpresasPorEndereco(
       EnderecoRequest filter) {
 
-    var enderecoFiltro = enderecoPessoaMapper.enderecoRequestToEnderecoFiltro(filter);
+    var enderecoFiltro = empresaEnderecoMapper.enderecoRequestToEnderecoFiltro(filter);
 
-    List<Pessoa> pessoas = pessoaService.buscarPessoasPorEndereco(enderecoFiltro);
+    List<Empresa> empresas = empresaService.buscarEmpresasPorEndereco(enderecoFiltro);
 
-    List<EnderecoPessoaResponse> response =
-        pessoas.stream().map(enderecoPessoaMapper::toResponse).toList();
+    List<EnderecoEmpresaResponse> response =
+        empresas.stream().map(empresaEnderecoMapper::toResponse).toList();
 
     return ResponseEntity.ok(response);
   }

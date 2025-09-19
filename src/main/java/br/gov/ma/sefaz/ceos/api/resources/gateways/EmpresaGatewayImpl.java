@@ -3,11 +3,13 @@ package br.gov.ma.sefaz.ceos.api.resources.gateways;
 import br.gov.ma.sefaz.ceos.api.domain.ContatoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Empresa;
 import br.gov.ma.sefaz.ceos.api.domain.entities.EmpresaFiltro;
+import br.gov.ma.sefaz.ceos.api.domain.entities.EnderecoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.EmpresaGateway;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.EmpresaRepository;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.mapper.EmpresaContatoPersistenceMapper;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.mapper.EmpresaIntegradaPersistenceMapper;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.mapper.EmpresaPersistenceMapper;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.mapper.EnderecoEmpresaPersistenceMapper;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.dtos.PckCompanyContactConInput;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.dtos.PckEmpresaDetInput;
 import java.util.Collections;
@@ -25,6 +27,7 @@ public class EmpresaGatewayImpl implements EmpresaGateway {
   private final EmpresaPersistenceMapper empresaPersistenceMapper;
   private final EmpresaIntegradaPersistenceMapper empresaIntegradaPersistenceMapper;
   private final EmpresaContatoPersistenceMapper empresaContatoPersistenceMapper;
+  private final EnderecoEmpresaPersistenceMapper enderecoEmpresaPersistenceMapper;
 
   @Override
   public List<Empresa> buscarEmpresaPorNomeOuCnpjOuRegistroEstadual(EmpresaFiltro empresaFiltro) {
@@ -85,6 +88,28 @@ public class EmpresaGatewayImpl implements EmpresaGateway {
                             empresaContatoPersistenceMapper.resultSetPckCompanyContactConToOrigem(
                                 result)))
                     .build())
+        .collect(Collectors.toList());
+  }
+
+  @Override
+  public List<Empresa> buscarEmpresasPorEndereco(EnderecoFiltro enderecoFiltro) {
+    var pckEnderecoEmpresaConInput =
+        enderecoEmpresaPersistenceMapper.enderecoFiltroToPckEnderecoEmpresaConInput(enderecoFiltro);
+    var results = empresaRepository.buscarEmpresasPorEndereco(pckEnderecoEmpresaConInput);
+
+    return Optional.ofNullable(results).orElseGet(Collections::emptyList).stream()
+        .map(
+            result -> {
+              var dadoEmpresarial =
+                  enderecoEmpresaPersistenceMapper.resultSetToDadoEmpresarial(result);
+              var endereco = enderecoEmpresaPersistenceMapper.resultSetToEndereco(result);
+              var origem = enderecoEmpresaPersistenceMapper.resultSetToOrigem(result);
+              return Empresa.builder()
+                  .dadoEmpresarial(dadoEmpresarial)
+                  .endereco(endereco)
+                  .origens(Collections.singletonList(origem))
+                  .build();
+            })
         .collect(Collectors.toList());
   }
 }

@@ -7,6 +7,7 @@ import br.gov.ma.sefaz.ceos.api.resources.dto.ResultSetVehicle;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.PckCompanyContactCon;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.PckEmpresaCon;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.PckEmpresaDet;
+import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.PckEnderecoEmpresaCon;
 import br.gov.ma.sefaz.ceos.api.resources.repositories.relational.apl_ceos_web_companie.pcks.dtos.*;
 import java.util.Collections;
 import java.util.List;
@@ -66,6 +67,16 @@ public class EmpresaRepository {
     var hashMap = pckCompanyContactCon.executa(input);
     if (hashMap.containsKey("p_lista_retorno")) {
       return (List<ResultSetPckCompanyContactCon>) hashMap.get("p_lista_retorno");
+    }
+    return Collections.emptyList();
+  }
+
+  public List<ResultSetPckEnderecoEmpresaConOutPut> buscarEmpresasPorEndereco(
+      PckEnderecoEmpresaConInput pckEnderecoEmpresaConInput) {
+    var pckEnderecoEmpresaCon = new PckEnderecoEmpresaCon(jdbcTemplate);
+    var hashMap = pckEnderecoEmpresaCon.executa(pckEnderecoEmpresaConInput);
+    if (hashMap.containsKey("p_lista_retorno")) {
+      return (List<ResultSetPckEnderecoEmpresaConOutPut>) hashMap.get("p_lista_retorno");
     }
     return Collections.emptyList();
   }
