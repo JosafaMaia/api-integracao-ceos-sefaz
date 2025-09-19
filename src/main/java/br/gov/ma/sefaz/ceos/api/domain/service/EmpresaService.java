@@ -3,6 +3,7 @@ package br.gov.ma.sefaz.ceos.api.domain.service;
 import br.gov.ma.sefaz.ceos.api.domain.ContatoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Empresa;
 import br.gov.ma.sefaz.ceos.api.domain.entities.EmpresaFiltro;
+import br.gov.ma.sefaz.ceos.api.domain.entities.EnderecoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.EmpresaNaoEncontradaException;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.EmpresaGateway;
 import br.gov.ma.sefaz.ceos.api.domain.validation.FiltroValidator;
@@ -70,5 +71,10 @@ public class EmpresaService {
 
     FiltroValidator.validarContatoFiltro(contatoFiltro);
     return empresaGateway.buscarEmpresasPorContato(contatoFiltro);
+  }
+
+  public List<Empresa> buscarEmpresasPorEndereco(EnderecoFiltro enderecoFiltro) {
+    FiltroValidator.validarFiltroEndereco(enderecoFiltro);
+    return empresaGateway.buscarEmpresasPorEndereco(enderecoFiltro);
   }
 }

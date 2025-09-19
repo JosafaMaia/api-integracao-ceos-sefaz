@@ -1,10 +1,12 @@
 package br.gov.ma.sefaz.ceos.api.domain.validation;
 
 import br.gov.ma.sefaz.ceos.api.domain.ContatoFiltro;
+import br.gov.ma.sefaz.ceos.api.domain.entities.EnderecoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
+import java.util.stream.Stream;
 import org.springframework.util.StringUtils;
 
 public final class FiltroValidator {
@@ -44,5 +46,31 @@ public final class FiltroValidator {
               + INTERVALO_MAXIMO_MESES
               + " meses.");
     }
+  }
+
+  public static void exigirAoMenosUmFiltroDeEnderecoOuPeriodoDeDatas(
+      EnderecoFiltro enderecoFiltro) {
+    boolean possuiFiltroDeEndereco =
+        Stream.of(
+                enderecoFiltro.logradouro(),
+                enderecoFiltro.numero(),
+                enderecoFiltro.bairro(),
+                enderecoFiltro.municipio(),
+                enderecoFiltro.uf(),
+                enderecoFiltro.cep())
+            .anyMatch(StringUtils::hasText);
+
+    boolean possuiFiltroDeData =
+        enderecoFiltro.dataInicial() != null && enderecoFiltro.dataFinal() != null;
+
+    if (!possuiFiltroDeEndereco && !possuiFiltroDeData) {
+      throw new FiltroInvalidoException(
+          "É necessário fornecer ao menos um filtro de endereço (logradouro, numero, bairro, municipio, uf, cep) OU um par de datas (dataInicial/dataFinal).");
+    }
+  }
+
+  public static void validarFiltroEndereco(EnderecoFiltro enderecoFiltro) {
+    exigirAoMenosUmFiltroDeEnderecoOuPeriodoDeDatas(enderecoFiltro);
+    validarPeriodoDatasSeInformado(enderecoFiltro.dataInicial(), enderecoFiltro.dataFinal());
   }
 }
