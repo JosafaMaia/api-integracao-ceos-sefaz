@@ -2,8 +2,10 @@ package br.gov.ma.sefaz.ceos.api.application.controller.nfes.mapper;
 
 import br.gov.ma.sefaz.ceos.api.application.controller.nfes.dto.request.NFESRequest;
 import br.gov.ma.sefaz.ceos.api.application.controller.nfes.dto.response.NFESResponse;
+import br.gov.ma.sefaz.ceos.api.application.controller.nfes.dto.response.ProdutoNFEResponse;
 import br.gov.ma.sefaz.ceos.api.domain.entities.NFE;
 import br.gov.ma.sefaz.ceos.api.domain.entities.NFEFiltro;
+import br.gov.ma.sefaz.ceos.api.domain.entities.ProdutoNFE;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -35,4 +37,6 @@ public interface NFESMapper {
   @Mapping(source = "ufDestinatario", target = "recipientUf")
   @Mapping(source = "porta", target = "port")
   NFESResponse toResponse(NFE nfe);
+
+  ProdutoNFEResponse toResponse(ProdutoNFE produto);
 }

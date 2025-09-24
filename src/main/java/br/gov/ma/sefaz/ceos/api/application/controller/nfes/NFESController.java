@@ -2,9 +2,11 @@ package br.gov.ma.sefaz.ceos.api.application.controller.nfes;
 
 import br.gov.ma.sefaz.ceos.api.application.controller.nfes.dto.request.NFESRequest;
 import br.gov.ma.sefaz.ceos.api.application.controller.nfes.dto.response.NFESResponse;
+import br.gov.ma.sefaz.ceos.api.application.controller.nfes.dto.response.ProdutoNFEResponse;
 import br.gov.ma.sefaz.ceos.api.application.controller.nfes.mapper.NFESMapper;
 import br.gov.ma.sefaz.ceos.api.application.dto.response.ErrorResponse;
 import br.gov.ma.sefaz.ceos.api.domain.entities.NFE;
+import br.gov.ma.sefaz.ceos.api.domain.entities.ProdutoNFE;
 import br.gov.ma.sefaz.ceos.api.domain.service.NFEService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -17,6 +19,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -84,6 +87,57 @@ public class NFESController {
 
     List<NFESResponse> response = nfes.stream().map(nfeMapper::toResponse).toList();
 
+    return ResponseEntity.ok(response);
+  }
+
+  @GetMapping("/{nfe_access_key}/products")
+  @Operation(
+      summary = "Lista produtos de uma NF-e",
+      description = "Retorna os produtos da NF-e identificada pela chave de acesso informada.")
+  @ApiResponses(
+      value = {
+        @ApiResponse(
+            responseCode = "200",
+            description = "Lista de produtos da NF-e.",
+            content =
+                @Content(
+                    mediaType = "application/json",
+                    array = @ArraySchema(schema = @Schema(implementation = ProdutoNFEResponse.class)))),
+        @ApiResponse(
+            responseCode = "400",
+            description =
+                "A requisição não pôde ser atendida, está sintaticamente incorreta ou viola o esquema.",
+            content =
+                @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(
+            responseCode = "401",
+            description = "A autenticação falhou devido a credenciais inválidas.",
+            content =
+                @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(
+            responseCode = "403",
+            description = "O usuário não tem permissão para acessar este recurso.",
+            content =
+                @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ErrorResponse.class))),
+        @ApiResponse(
+            responseCode = "500",
+            description = "Ocorreu um erro interno no servidor.",
+            content =
+                @Content(
+                    mediaType = "application/json",
+                    schema = @Schema(implementation = ErrorResponse.class)))
+      })
+  public ResponseEntity<List<ProdutoNFEResponse>> listarProdutos(
+      @PathVariable("nfe_access_key") String nfeAccessKey) {
+
+    List<ProdutoNFE> produtos = nfeService.buscarProdutosPorChave(nfeAccessKey);
+    List<ProdutoNFEResponse> response = produtos.stream().map(nfeMapper::toResponse).toList();
     return ResponseEntity.ok(response);
   }
 }

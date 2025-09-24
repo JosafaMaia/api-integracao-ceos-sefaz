@@ -2,6 +2,7 @@ package br.gov.ma.sefaz.ceos.api.domain.service;
 
 import br.gov.ma.sefaz.ceos.api.domain.entities.NFE;
 import br.gov.ma.sefaz.ceos.api.domain.entities.NFEFiltro;
+import br.gov.ma.sefaz.ceos.api.domain.entities.ProdutoNFE;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.NFEGateway;
 import br.gov.ma.sefaz.ceos.api.domain.validation.FiltroValidator;
 import java.util.List;
@@ -17,6 +18,10 @@ public class NFEService {
   public List<NFE> buscarNFES(NFEFiltro filtro) {
     validarFiltro(filtro);
     return nfeGateway.buscarNFES(filtro);
+  }
+
+  public List<ProdutoNFE> buscarProdutosPorChave(String chaveAcesso) {
+    return nfeGateway.buscarProdutosPorChave(chaveAcesso);
   }
 
   private void validarFiltro(NFEFiltro filtro) {
