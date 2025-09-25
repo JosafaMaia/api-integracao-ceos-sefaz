@@ -1,8 +1,8 @@
 package br.gov.ma.sefaz.ceos.api.application.controller.nfes.mapper;
 
-import br.gov.ma.sefaz.ceos.api.application.controller.nfes.dto.request.NFESRequest;
 import br.gov.ma.sefaz.ceos.api.application.controller.nfes.dto.response.NFESResponse;
 import br.gov.ma.sefaz.ceos.api.application.controller.nfes.dto.response.ProdutoNFEResponse;
+import br.gov.ma.sefaz.ceos.api.application.dto.request.NFESRequest;
 import br.gov.ma.sefaz.ceos.api.domain.entities.NFE;
 import br.gov.ma.sefaz.ceos.api.domain.entities.NFEFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.ProdutoNFE;
