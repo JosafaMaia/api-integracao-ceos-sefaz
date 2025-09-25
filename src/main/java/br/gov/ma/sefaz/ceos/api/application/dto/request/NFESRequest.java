@@ -1,4 +1,4 @@
-package br.gov.ma.sefaz.ceos.api.application.controller.nfes.dto.request;
+package br.gov.ma.sefaz.ceos.api.application.dto.request;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import java.time.LocalDate;
