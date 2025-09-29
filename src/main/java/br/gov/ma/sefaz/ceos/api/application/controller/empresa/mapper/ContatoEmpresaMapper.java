@@ -1,8 +1,8 @@
 package br.gov.ma.sefaz.ceos.api.application.controller.empresa.mapper;
 
 import br.gov.ma.sefaz.ceos.api.application.controller.empresa.dto.response.ContatoEmpresaResponse;
-import br.gov.ma.sefaz.ceos.api.domain.ContatoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Contato;
+import br.gov.ma.sefaz.ceos.api.domain.entities.ContatoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Empresa;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Origem;
 import java.util.Collections;

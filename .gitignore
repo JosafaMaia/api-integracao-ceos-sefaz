@@ -1,33 +1,112 @@
-HELP.md
+# ===================================================================
+# Padrão .gitignore para projetos Spring Boot
+# Cobre Maven, Gradle, IDEs populares e arquivos de sistema.
+# ===================================================================
+
+# Arquivos de log
+*.log
+logs/
+*.log.*
+
+# Arquivos de dependências temporários
+*.lastUpdated
+
+# Arquivos de compilação e pacotes
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+
+# ===================================================
+# Build Tools
+# ===================================================
+
+# Maven
 target/
-.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
 
-### STS ###
-.apt_generated
-.classpath
-.factorypath
-.project
-.settings
-.springBeans
-.sts4-cache
+# Gradle
+.gradle/
+build/
+bin/
+out/
 
-### IntelliJ IDEA ###
-.idea
-*.iws
+# Gradle - arquivos gerados pelo plugin de "distribution"
+/build/distributions
+/build/reports
+/build/tmp
+/build/test-results
+
+# ===================================================
+# IDEs
+# ===================================================
+
+# IntelliJ IDEA
+.idea/
 *.iml
 *.ipr
+*.iws
+out/
+gen/
 
-### NetBeans ###
+# Eclipse / Spring Tool Suite (STS)
+.classpath
+.project
+.settings/
+.factorypath
+build/
+.springBeans
+
+# NetBeans
 /nbproject/private/
 /nbbuild/
 /dist/
 /nbdist/
 /.nb-gradle/
-build/
-!**/src/main/**/build/
-!**/src/test/**/build/
 
-### VS Code ###
+# VS Code
 .vscode/
+# Descomente a linha abaixo se você quiser compartilhar configurações de debug e tarefas
+# !.vscode/launch.json
+# !.vscode/tasks.json
+
+# ===================================================
+# Configurações Locais e Informações Sensíveis
+# NÃO FAÇA COMMIT DE SENHAS OU CHAVES DE API!
+# ===================================================
+# Use perfis (profiles) para configurações de ambiente.
+# Ex: application-local.properties, application-dev.properties
+application-local.properties
+application-dev.properties
+secrets.yml
+.env
+
+# ===================================================
+# Sistema Operacional e Diversos
+# ===================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Arquivos temporários de editores (Vim, emacs, etc.)
+*~
+*.swp
+*.swo
+
+# Arquivos de dump de erro da JVM
+hs_err_pid*
+replay_pid*

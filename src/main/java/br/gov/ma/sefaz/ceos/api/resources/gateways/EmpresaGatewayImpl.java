@@ -1,6 +1,6 @@
 package br.gov.ma.sefaz.ceos.api.resources.gateways;
 
-import br.gov.ma.sefaz.ceos.api.domain.ContatoFiltro;
+import br.gov.ma.sefaz.ceos.api.domain.entities.ContatoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Empresa;
 import br.gov.ma.sefaz.ceos.api.domain.entities.EmpresaFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.EnderecoFiltro;
