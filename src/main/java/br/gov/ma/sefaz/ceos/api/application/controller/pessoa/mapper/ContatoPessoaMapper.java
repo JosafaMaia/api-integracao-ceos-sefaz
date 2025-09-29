@@ -1,8 +1,8 @@
 package br.gov.ma.sefaz.ceos.api.application.controller.pessoa.mapper;
 
 import br.gov.ma.sefaz.ceos.api.application.controller.pessoa.dto.response.ContatoPessoaResponse;
-import br.gov.ma.sefaz.ceos.api.domain.ContatoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Contato;
+import br.gov.ma.sefaz.ceos.api.domain.entities.ContatoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Origem;
 import br.gov.ma.sefaz.ceos.api.domain.entities.Pessoa;
 import java.util.Collections;

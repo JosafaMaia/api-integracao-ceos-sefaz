@@ -1,6 +1,6 @@
 package br.gov.ma.sefaz.ceos.api.domain.validation;
 
-import br.gov.ma.sefaz.ceos.api.domain.ContatoFiltro;
+import br.gov.ma.sefaz.ceos.api.domain.entities.ContatoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.entities.EnderecoFiltro;
 import br.gov.ma.sefaz.ceos.api.domain.exceptions.FiltroInvalidoException;
 import java.time.LocalDate;
@@ -18,6 +18,19 @@ public final class FiltroValidator {
     boolean nenhumPreenchido = Arrays.stream(valores).noneMatch(StringUtils::hasText);
     if (nenhumPreenchido) {
       throw new FiltroInvalidoException(mensagemErro);
+    }
+  }
+
+  public static void exigirExatamenteUmCampoTexto(
+      String mensagemErroNenhum, String mensagemErroMuitos, String... valores) {
+    long count = Arrays.stream(valores).filter(StringUtils::hasText).count();
+
+    if (count == 0) {
+      throw new FiltroInvalidoException(mensagemErroNenhum);
+    }
+
+    if (count > 1) {
+      throw new FiltroInvalidoException(mensagemErroMuitos);
     }
   }
 
