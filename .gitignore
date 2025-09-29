@@ -110,3 +110,4 @@ Desktop.ini
 # Arquivos de dump de erro da JVM
 hs_err_pid*
 replay_pid*
+/${project.build.directory}/
