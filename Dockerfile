@@ -1,14 +1,15 @@
-FROM maven:3.8.5-jdk-11-slim as build
-WORKDIR /workspace/app
+FROM maven:3.8.3-openjdk-17 AS build
+RUN mkdir -p /workspace
+WORKDIR /workspace
+COPY pom.xml /workspace
+COPY src /workspace/src
 
-COPY pom.xml .
-COPY src src
+ARG HELM_ENV
+ENV HELM_ENV=$HELM_ENV
 
-RUN mvn clean package -DskipTests
+RUN mvn -f pom.xml clean package -Dspring.profiles.active=$HELM_ENV -DskipTests=True -Dmaven.wagon.http.ssl.insecure=true
 
-FROM adoptopenjdk/openjdk11:jdk-11.0.1.13-slim
-VOLUME /tmp
-
-COPY --from=build /workspace/app/target/*.jar /app/spring-boot-application.jar
-
-ENTRYPOINT exec java ${JAVA_OPTS} -Djdk.tls.client.protocols=TLSv1.2 -Djava.security.egd=file:/dev/./urandom -jar /app/spring-boot-application.jar
+FROM registry.access.redhat.com/ubi8/openjdk-17
+COPY --from=build /workspace/target/*.jar app.jar
+EXPOSE 8085
+ENTRYPOINT ["java","-Xms512M","-Xmx3g","-jar","app.jar"]

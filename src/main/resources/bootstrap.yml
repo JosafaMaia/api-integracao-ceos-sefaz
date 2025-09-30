@@ -1,0 +1,10 @@
+spring:
+  application:
+    name: '@project.artifactId@'
+  profiles:
+    active: '@spring.profiles.active@'
+  cloud:
+    config:
+      uri: ${CONFIG_SERVER_API:http://plataforma-config-server-api:8888}
+      #uri: http://localhost:8888
+      #uri: http://config-server:8888

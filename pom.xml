@@ -9,7 +9,7 @@
         <relativePath/>
     </parent>
     <groupId>br.gov.ma.sefaz</groupId>
-    <artifactId>api-integracao-ceos-sefaz</artifactId>
+    <artifactId>integracaoceos</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <name>ceos-api</name>
     <description>Demo project for Spring Boot</description>
@@ -51,10 +51,10 @@
             <optional>true</optional>
         </dependency>
         <dependency>
-		    <groupId>org.springframework.boot</groupId>
-		    <artifactId>spring-boot-devtools</artifactId>
-		    <optional>true</optional>
-		</dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <optional>true</optional>
+        </dependency>
         <!-- ATUALIZADO: Versão e artefato compatíveis com Spring Boot 3.x -->
         <dependency>
             <groupId>org.springdoc</groupId>
