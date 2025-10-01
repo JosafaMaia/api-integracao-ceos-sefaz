@@ -55,6 +55,8 @@
             <artifactId>spring-boot-devtools</artifactId>
             <optional>true</optional>
         </dependency>
+
+
         <!-- ATUALIZADO: Versão e artefato compatíveis com Spring Boot 3.x -->
         <dependency>
             <groupId>org.springdoc</groupId>
