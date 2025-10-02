@@ -15,17 +15,16 @@ server:
     context-path: /api-ceos
 
 
-#Descomentar para rodar localmente
-#commmit de teste
-#spring:
-#  datasource:
-#    url: ${DB_URL:jdbc:oracle:thin:@//10.1.10.10:1521/cent19t}
-#    username: ${DB_USERNAME:APL_CEOS_WEB}
-#    password: ${DB_PASSWORD:dev123}
-#    driver-class-name: oracle.jdbc.OracleDriver
-#    hikari:
-#      connection-timeout: 30000
-#      max-lifetime: 1800000
-#      idle-timeout: 30000
-#      auto-commit: false
-#      connection-test-query: select 1 from dual
+
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:oracle:thin:@//10.1.10.10:1521/cent19t}
+    username: ${DB_USERNAME:APL_CEOS_WEB}
+    password: ${DB_PASSWORD:dev123}
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+      connection-timeout: 30000
+      max-lifetime: 1800000
+      idle-timeout: 30000
+      auto-commit: false
+      connection-test-query: select 1 from dual
