@@ -6,6 +6,7 @@ import br.gov.ma.sefaz.ceos.api.domain.entities.ProdutoNFE;
 import br.gov.ma.sefaz.ceos.api.domain.gateways.NFEGateway;
 import br.gov.ma.sefaz.ceos.api.domain.validation.FiltroValidator;
 import java.util.List;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -25,14 +26,18 @@ public class NFEService {
   }
 
   private void validarFiltro(NFEFiltro filtro) {
-    FiltroValidator.exigirAoMenosUmCampoTexto(
-        "É necessário fornecer ao menos um critério de busca: access_key, issuer_document, recipient_document, ip ou um período de datas.",
-        filtro.chaveAcesso(),
-        filtro.documentoEmissor(),
-        filtro.documentoDestinatario(),
-        filtro.ip(),
-        filtro.dataInicial().toString(),
-        filtro.dataFinal().toString());
+    boolean hasTextFilter =
+        Stream.of(
+                filtro.chaveAcesso(),
+                filtro.documentoEmissor(),
+                filtro.documentoDestinatario(),
+                filtro.ip())
+            .anyMatch(s -> s != null && !s.isBlank());
+
+    if (!hasTextFilter && filtro.dataInicial() == null) {
+      throw new IllegalArgumentException(
+          "É necessário fornecer ao menos um critério de busca: access_key, issuer_document, recipient_document, ip ou um período de datas.");
+    }
 
     FiltroValidator.validarPeriodoDatasSeInformado(filtro.dataInicial(), filtro.dataFinal());
   }
